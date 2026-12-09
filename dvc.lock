@@ -1,0 +1,90 @@
+schema: '2.0'
+stages:
+  fusionner:
+    cmd: python src/fusionner.py
+    deps:
+    - path: data/raw/ecoles.xlsx
+      hash: md5
+      md5: ed0b40c71f82cd4d8c6956e952154b66
+      size: 649492
+    - path: data/raw/hcp_rgph2024.xlsx
+      hash: md5
+      md5: add6175e83a79e475d53f8c915e36a14
+      size: 7597863
+    - path: src/fusionner.py
+      hash: md5
+      md5: 643e6f59a292515deffdece4bdf14fea
+      size: 4321
+    - path: src/variables.py
+      hash: md5
+      md5: 6555a2303a9698854fd95c1138ad8913
+      size: 2842
+    params:
+      params.yaml:
+        cible: rural
+        donnees.ecoles: data/raw/ecoles.xlsx
+        donnees.hcp: data/raw/hcp_rgph2024.xlsx
+    outs:
+    - path: data/interim/ecoles_hcp.csv
+      hash: md5
+      md5: 9404e7d09276114c51e9d13a4b3680c2
+      size: 3144355
+    - path: reports/fusion.json
+      hash: md5
+      md5: 3f3245ee86a4b206d8b0b2c4c5957087
+      size: 98
+  preparer:
+    cmd: python src/preparer.py
+    deps:
+    - path: data/interim/ecoles_hcp.csv
+      hash: md5
+      md5: 9404e7d09276114c51e9d13a4b3680c2
+      size: 3144355
+    - path: src/preparer.py
+      hash: md5
+      md5: 3ab06a38aac702848eaa9f3e4114da7b
+      size: 2126
+    - path: src/variables.py
+      hash: md5
+      md5: 6555a2303a9698854fd95c1138ad8913
+      size: 2842
+    params:
+      params.yaml:
+        donnees.version: v1
+        random_state: 42
+        test_size: 0.25
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: 1a68420864e1ff9f548e397ac412869c.dir
+      size: 813857
+      nfiles: 4
+  entrainer:
+    cmd: python src/entrainer.py
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 1a68420864e1ff9f548e397ac412869c.dir
+      size: 813857
+      nfiles: 4
+    - path: src/commun.py
+      hash: md5
+      md5: 9184cb9f106e38910d8d8b4644faa23e
+      size: 1708
+    - path: src/entrainer.py
+      hash: md5
+      md5: 0873d0e8777f60698538df76e34d1249
+      size: 2777
+    params:
+      params.yaml:
+        foret:
+          n_estimators: 300
+          max_depth: 12
+        logistique:
+          C: 1.0
+          max_iter: 2000
+    outs:
+    - path: reports/metrics.json
+      hash: md5
+      md5: cc88fb45b0bc70c6d12ac42ce976565c
+      size: 66
