@@ -194,3 +194,34 @@ def app_communes():
 @app.post("/app/predict-ecole", include_in_schema=False, dependencies=[Depends(limiter_debit_app)])
 def app_predict_ecole(ecole: Ecole):
     return _predire_ecole(ecole)
+
+
+# ---------- Onglets « Modèles » et « Explicabilité » : métriques et graphiques ----------
+RAPPORTS = Path(os.environ.get("DOSSIER_RAPPORTS", RACINE / "reports"))
+FIGURES = {  # liste blanche : aucun chemin choisi par le navigateur
+    "comparaison_modeles": RAPPORTS / "figures" / "comparaison_modeles.png",
+    "v1_v2": RAPPORTS / "figures" / "v1_v2.png",
+    "matrice_confusion": RAPPORTS / "figures" / "matrice_confusion.png",
+    "flaml_recherche": RAPPORTS / "figures" / "flaml_recherche.png",
+    "shap_importance": RAPPORTS / "figures" / "shap_importance.png",
+    "shap_global": RAPPORTS / "shap_global.png",
+    "shap_local": RAPPORTS / "shap_local.png",
+}
+
+
+@app.get("/app/resume", include_in_schema=False)
+def app_resume():
+    fichier = RAPPORTS / "resume_modeles.json"
+    if not fichier.exists():
+        raise HTTPException(404, "Résumé absent : lancez python src/figures.py")
+    resume = json.load(open(fichier, encoding="utf-8"))
+    resume["figures"] = [nom for nom, chemin in FIGURES.items() if chemin.exists()]
+    return resume
+
+
+@app.get("/app/figures/{nom}", include_in_schema=False)
+def app_figure(nom: str):
+    chemin = FIGURES.get(nom)
+    if chemin is None or not chemin.exists():
+        raise HTTPException(404, "Graphique inconnu")
+    return FileResponse(chemin, media_type="image/png")

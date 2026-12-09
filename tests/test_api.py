@@ -112,3 +112,8 @@ def test_app_limite_par_ip_429(monkeypatch):
 def remettre_compteur():
     main._appels.clear()
     yield
+
+
+def test_app_figure_hors_liste_404():
+    r = client.get("/app/figures/..%2F.env")
+    assert r.status_code == 404

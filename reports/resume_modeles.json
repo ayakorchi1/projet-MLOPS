@@ -1,0 +1,121 @@
+{
+  "production": {
+    "run": "foret-500-16",
+    "modele": "Forêt 500 arbres / prof. 16",
+    "version_registre": "1",
+    "f1": 0.9821
+  },
+  "metrique_de_choix": "F1 sur la classe « rural », mesuré sur 25 % des communes jamais vues à l'entraînement",
+  "regle_de_choix": "Parmi les candidats enregistrés au registre (meilleure forêt et meilleure recherche FLAML), le meilleur F1 l'emporte ; un écart de moins de 0,01 est considéré comme du bruit et départagé par la durée d'entraînement.",
+  "meilleur_f1_tous_modeles": {
+    "modele": "Régression logistique",
+    "f1": 0.9852
+  },
+  "modeles": [
+    {
+      "run": "logistique",
+      "modele": "Régression logistique",
+      "version": "v2",
+      "f1": 0.9852,
+      "precision": 0.9801,
+      "rappel": 0.9904,
+      "auc": 0.9985,
+      "duree_s": 0.3541,
+      "famille": "logistique",
+      "run_id": "60cb38886ef54d10b15250210bd85928"
+    },
+    {
+      "run": "foret-300-8",
+      "modele": "Forêt 300 arbres / prof. 8",
+      "version": "v2",
+      "f1": 0.9821,
+      "precision": 0.9648,
+      "rappel": 1.0,
+      "auc": 0.999,
+      "duree_s": 2.0588,
+      "famille": "foret",
+      "run_id": "173f0c04b40c40fd8a97217362aaad78"
+    },
+    {
+      "run": "foret-500-16",
+      "modele": "Forêt 500 arbres / prof. 16",
+      "version": "v2",
+      "f1": 0.9821,
+      "precision": 0.9648,
+      "rappel": 1.0,
+      "auc": 0.999,
+      "duree_s": 3.3859,
+      "famille": "foret",
+      "run_id": "edb1e8b63a924d7f8948d405b54a93d8"
+    },
+    {
+      "run": "foret-300-12",
+      "modele": "Forêt 300 arbres / prof. 12",
+      "version": "v2",
+      "f1": 0.9812,
+      "precision": 0.9631,
+      "rappel": 1.0,
+      "auc": 0.9991,
+      "duree_s": 2.0657,
+      "famille": "foret",
+      "run_id": "77c339bc72c6472abdd08391a9979315"
+    },
+    {
+      "run": "flaml-30s",
+      "modele": "FLAML 30 s",
+      "version": "v2",
+      "f1": 0.9594,
+      "precision": 0.9345,
+      "rappel": 0.9856,
+      "auc": 0.9977,
+      "duree_s": 30.3257,
+      "famille": "lgbm",
+      "run_id": "2a245499e312489a97274ea01600079a"
+    },
+    {
+      "run": "flaml-90s",
+      "modele": "FLAML 90 s",
+      "version": "v2",
+      "f1": 0.9594,
+      "precision": 0.9345,
+      "rappel": 0.9856,
+      "auc": 0.9977,
+      "duree_s": 90.0305,
+      "famille": "lgbm",
+      "run_id": "90243a4aa4174b13a17ed263c3fdff61"
+    }
+  ],
+  "gain_v1_v2": {
+    "Forêt 300 arbres / prof. 12": {
+      "v1": 0.9179,
+      "v2": 0.9812
+    },
+    "Régression logistique": {
+      "v1": 0.9169,
+      "v2": 0.9852
+    }
+  },
+  "matrice_confusion": {
+    "vrais_urbains": 629,
+    "faux_ruraux": 38,
+    "faux_urbains": 0,
+    "vrais_ruraux": 1043
+  },
+  "flaml": {
+    "essais": 7,
+    "familles": {
+      "lgbm": 7
+    },
+    "meilleure_famille": "lgbm"
+  },
+  "shap_top": {
+    "assainissement": 0.0843,
+    "ordures_nature": 0.0633,
+    "locataires": 0.05,
+    "niveau_superieur": 0.0479,
+    "aucun_niveau": 0.0281,
+    "proprietaires": 0.0232,
+    "bac_ordures": 0.0222,
+    "analphabetisme_10p": 0.0214
+  }
+}
