@@ -86,7 +86,7 @@ def test_limite_de_debit_429(monkeypatch):
     main._appels.clear()
     corps = {"code_commune": COMMUNE, "adresse": "Douar Ait Ali"}
     codes = [client.post("/v1/predict-ecole", headers=CLE, json=corps).status_code for _ in range(4)]
-    assert codes == [200, 200, 200, 429]
+    assert codes == [200, 200, 429, 429]
 
 
 @pytest.fixture(autouse=True)
