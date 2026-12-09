@@ -2,8 +2,8 @@
 # scikit-learn : EXACTEMENT la version qui a entraîné le modèle (lisez-la avec :
 #   python -c "import sklearn; print(sklearn.__version__)"  ) ; 1.9.1 dans les TP.
 scikit-learn==1.9.1
-lightgbm
-xgboost
+lightgbm      # utile si un modèle FLAML (lgbm) passe en production
+# xgboost     # à ajouter seulement si la famille en production est xgboost (125 Mo)
 pandas
 joblib
 fastapi

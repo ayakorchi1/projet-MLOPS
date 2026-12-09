@@ -25,6 +25,13 @@ function Attendre-Url($url, $secondes) {
 
 if (-not (Test-Path models\model.pkl)) { Write-Host "ERREUR : lancez d'abord l'etape 1"; Stop-Transcript; Read-Host "Entree"; exit 1 }
 
+Titre "Complement bloc E : retour arriere dans le registre"
+N python src/promouvoir.py --version 2
+N python src/promouvoir.py --version 1
+
+Titre "Tests de l'API (pytest)"
+N python -m pytest -v
+
 Titre "Bloc I : API en HTTPS"
 if (-not (Test-Path server.pem)) { python -m trustme }
 $cmd = "`$host.UI.RawUI.WindowTitle='API HTTPS (laisser ouvert)'; cd '$projet'; .venv\Scripts\Activate.ps1; uvicorn api.main:app --port 8443 --workers 2 --ssl-keyfile server.key --ssl-certfile server.pem"
