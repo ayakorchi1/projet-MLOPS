@@ -89,6 +89,25 @@ def test_limite_de_debit_429(monkeypatch):
     assert codes == [200, 200, 200, 429]
 
 
+# ---------- Application de test : routes internes, sans clé côté navigateur ----------
+def test_app_sans_cle_200():
+    r = client.post("/app/predict-ecole", json={"code_commune": COMMUNE, "adresse": "Douar Ait Ali"})
+    assert r.status_code == 200 and r.json()["rural"] in (0, 1)
+
+
+def test_app_communes():
+    r = client.get("/app/communes")
+    assert r.status_code == 200 and len(r.json()) > 10
+
+
+def test_app_limite_par_ip_429(monkeypatch):
+    monkeypatch.setattr(main, "LIMITE", 3)
+    main._appels.clear()
+    corps = {"code_commune": COMMUNE, "adresse": "Douar Ait Ali"}
+    codes = [client.post("/app/predict-ecole", json=corps).status_code for _ in range(4)]
+    assert codes == [200, 200, 200, 429]
+
+
 @pytest.fixture(autouse=True)
 def remettre_compteur():
     main._appels.clear()

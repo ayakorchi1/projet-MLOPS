@@ -40,21 +40,14 @@
 <body>
 <main>
   <h1>École rurale ou urbaine ?</h1>
-  <p class="sous">Application de test du modèle en production. Elle appelle l'API sécurisée :
-    choisissez une commune et tapez l'adresse d'une école, le modèle prédit si elle est en milieu rural
-    à partir des indicateurs du recensement HCP 2024 de la commune et des mots de l'adresse.</p>
+  <p class="sous">Application de test du modèle en production : choisissez une commune et tapez
+    l'adresse d'une école ; le modèle prédit si elle est en milieu rural à partir des indicateurs
+    du recensement HCP 2024 de la commune et des mots de l'adresse.</p>
+
+  <p class="info" id="info-modele">Chargement du modèle…</p>
 
   <section class="carte">
-    <h2><span class="num">1</span> Se connecter avec la clé d'API</h2>
-    <div class="ligne">
-      <input id="cle" type="password" placeholder="Clé d'API (en-tête X-API-Key)" autocomplete="off">
-      <button id="connexion">Se connecter</button>
-    </div>
-    <p class="info" id="info-cle"></p>
-  </section>
-
-  <section class="carte">
-    <h2><span class="num">2</span> Décrire l'école</h2>
+    <h2><span class="num">1</span> Décrire l'école</h2>
     <label for="commune">Commune</label>
     <input id="commune" list="liste-communes" placeholder="Tapez le nom d'une commune…" disabled>
     <datalist id="liste-communes"></datalist>
@@ -85,29 +78,30 @@ let communes = [];
 const NOMS = { population: "Population (RGPH 2024)", eau_courante: "Ménages avec eau courante (%)",
   assainissement: "Raccordés à l'assainissement (%)", analphabetisme_10p: "Analphabétisme des 10 ans et plus (%)",
   ordures_nature: "Ordures jetées dans la nature (%)", bois_energie: "Cuisine au bois (%)" };
-const MESSAGES = { 401: "Clé d'API absente ou invalide (401).", 404: "Commune inconnue (404).",
+
+const MESSAGES_APP = { 404: "Commune inconnue (404).",
   422: "Données invalides (422) : vérifiez la commune et l'adresse.", 429: "Trop d'appels (429) : attendez une minute." };
 
 async function appeler(chemin, options = {}) {
-  const r = await fetch(chemin, { ...options, headers: { "X-API-Key": $("cle").value,
-    "Content-Type": "application/json", ...(options.headers || {}) } });
+  // Routes internes /app/... : la clé d'API reste côté serveur, jamais dans le navigateur
+  const r = await fetch(chemin, { ...options, headers: { "Content-Type": "application/json" } });
   const corps = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(MESSAGES[r.status] || `Erreur ${r.status}`);
+  if (!r.ok) throw new Error(MESSAGES_APP[r.status] || `Erreur ${r.status}`);
   return corps;
 }
 
-$("connexion").onclick = async () => {
-  $("info-cle").className = "info"; $("info-cle").textContent = "Connexion…";
+async function demarrer() {
   try {
-    const info = await appeler("/v1/model-info");
-    communes = await appeler("/v1/communes");
+    const info = await appeler("/app/model-info");
+    communes = await appeler("/app/communes");
     $("liste-communes").innerHTML = communes
       .map(c => `<option value="${c.commune} — ${c.province.replace(/^.*?:\s*/, "")}">`).join("");
-    $("info-cle").textContent = `Connectée : modèle ${info.nom} v${info.version} (${info.run_name}), `
+    $("info-modele").textContent = `Modèle en production : ${info.nom} v${info.version} (${info.run_name}), `
       + `F1 = ${Number(info.f1).toFixed(3)}, ${communes.length} communes.`;
     ["commune", "adresse", "predire"].forEach(id => $(id).disabled = false);
-  } catch (e) { $("info-cle").className = "info erreur"; $("info-cle").textContent = e.message; }
-};
+  } catch (e) { $("info-modele").className = "info erreur"; $("info-modele").textContent = e.message; }
+}
+demarrer();
 
 document.querySelectorAll(".exemples span").forEach(s => s.onclick = () => $("adresse").value = s.dataset.a);
 
@@ -117,7 +111,7 @@ $("predire").onclick = async () => {
   if (!choisie) { $("info-pred").className = "info erreur"; $("info-pred").textContent = "Choisissez une commune dans la liste."; return; }
   $("info-pred").textContent = "Prédiction…";
   try {
-    const r = await appeler("/v1/predict-ecole", { method: "POST",
+    const r = await appeler("/app/predict-ecole", { method: "POST",
       body: JSON.stringify({ code_commune: String(choisie.code), adresse: $("adresse").value }) });
     const p = r.probabilite_rural;
     $("verdict").textContent = r.rural ? "École en milieu RURAL" : "École en milieu URBAIN";

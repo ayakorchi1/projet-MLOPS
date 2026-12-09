@@ -2,6 +2,7 @@
 
 Routes :
   GET  /                   application de test (page web)          ouverte
+  GET  /app/...            routes internes de l'application        sans clé côté navigateur, débit limité par adresse IP
   GET  /health             surveillance                              ouverte
   GET  /v1/model-info      version et F1 du modèle en production     clé d'API
   GET  /v1/communes        liste des communes (pour l'application)   clé d'API
@@ -10,6 +11,11 @@ Routes :
 
 Sécurité en couches : HTTPS (au lancement), clé d'API (401), validation Pydantic (422),
 limite de débit (429), secrets hors du code, erreurs discrètes, journal sans données sensibles.
+L'application de test ne demande pas la clé à l'utilisateur : une clé d'API identifie une application,
+pas une personne, et une clé tapée dans une page web n'est plus secrète. La page appelle donc les routes
+internes /app/..., servies par le même serveur que le modèle (la clé ne transite jamais par le navigateur)
+et limitées à 10 appels par minute et par adresse IP. Les routes /v1/... restent réservées aux
+applications clientes munies de la clé.
 """
 import json
 import logging
@@ -79,15 +85,23 @@ def verifier_cle(cle: str | None = Header(default=None, alias="X-API-Key")) -> s
 _appels: dict[str, deque] = defaultdict(deque)
 
 
-def limiter_debit(cle: str = Depends(verifier_cle)) -> str:
+def _compter_appel(identifiant: str):
     maintenant = time.time()
-    fenetre = _appels[cle]
+    fenetre = _appels[identifiant]
     while fenetre and maintenant - fenetre[0] > 60:
         fenetre.popleft()
     if len(fenetre) >= LIMITE:
         raise HTTPException(status_code=429, detail="Trop d'appels : reessayez dans une minute")
     fenetre.append(maintenant)
+
+
+def limiter_debit(cle: str = Depends(verifier_cle)) -> str:
+    _compter_appel(cle)                                     # 10 appels par minute et par clé
     return cle
+
+
+def limiter_debit_app(request: Request):
+    _compter_appel("app:" + (request.client.host if request.client else "inconnu"))  # par adresse IP
 
 
 # ---------- Journal de chaque requête (sans clé ni adresse) ----------
@@ -124,14 +138,12 @@ def health():
 
 @app.get("/v1/model-info", dependencies=[Depends(verifier_cle)])
 def model_info():
-    return {k: META[k] for k in ("nom", "version", "run_name", "f1", "version_donnees")} | {
-        "nb_variables": len(FEATURES)}
+    return _infos_modele()
 
 
 @app.get("/v1/communes", dependencies=[Depends(verifier_cle)])
 def communes():
-    c = COMMUNES.reset_index()[["code", "LL_COM", "LL_PROV", "LL_REG"]]
-    return c.rename(columns={"LL_COM": "commune", "LL_PROV": "province", "LL_REG": "region"}).to_dict("records")
+    return _liste_communes()
 
 
 @app.post("/v1/predict", dependencies=[Depends(limiter_debit)])
@@ -139,8 +151,7 @@ def predict(entree: Variables):
     return _predire(pd.DataFrame([entree.model_dump()]))
 
 
-@app.post("/v1/predict-ecole", dependencies=[Depends(limiter_debit)])
-def predict_ecole(ecole: Ecole):
+def _predire_ecole(ecole: Ecole) -> dict:
     if ecole.code_commune not in COMMUNES.index:
         raise HTTPException(status_code=404, detail="Commune inconnue")
     c = COMMUNES.loc[ecole.code_commune]
@@ -152,3 +163,34 @@ def predict_ecole(ecole: Ecole):
                                ("population", "eau_courante", "assainissement", "analphabetisme_10p",
                                 "ordures_nature", "bois_energie")}
     return resultat
+
+
+def _infos_modele() -> dict:
+    return {k: META[k] for k in ("nom", "version", "run_name", "f1", "version_donnees")} | {
+        "nb_variables": len(FEATURES)}
+
+
+def _liste_communes() -> list:
+    c = COMMUNES.reset_index()[["code", "LL_COM", "LL_PROV", "LL_REG"]]
+    return c.rename(columns={"LL_COM": "commune", "LL_PROV": "province", "LL_REG": "region"}).to_dict("records")
+
+
+@app.post("/v1/predict-ecole", dependencies=[Depends(limiter_debit)])
+def predict_ecole(ecole: Ecole):
+    return _predire_ecole(ecole)
+
+
+# ---------- Routes internes de l'application de test (pas de clé demandée à l'utilisateur) ----------
+@app.get("/app/model-info", include_in_schema=False)
+def app_model_info():
+    return _infos_modele()
+
+
+@app.get("/app/communes", include_in_schema=False)
+def app_communes():
+    return _liste_communes()
+
+
+@app.post("/app/predict-ecole", include_in_schema=False, dependencies=[Depends(limiter_debit_app)])
+def app_predict_ecole(ecole: Ecole):
+    return _predire_ecole(ecole)
