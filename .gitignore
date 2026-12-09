@@ -12,3 +12,4 @@ reports/*.log
 /data/raw/*.xlsx
 mlartifacts/
 logs/
+.pytest_cache/
