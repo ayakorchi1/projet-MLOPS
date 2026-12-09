@@ -88,3 +88,30 @@ stages:
       hash: md5
       md5: edad1e5423e9115315a79b71b48598c5
       size: 66
+  automl:
+    cmd: python src/automl.py
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 15580301ea71dc1214a1d2a76f419add.dir
+      size: 2284810
+      nfiles: 4
+    - path: src/automl.py
+      hash: md5
+      md5: e3ca988a3fc28eb080f3ddcca5a53a6e
+      size: 3422
+    - path: src/commun.py
+      hash: md5
+      md5: 9184cb9f106e38910d8d8b4644faa23e
+      size: 1708
+    params:
+      params.yaml:
+        automl:
+          budgets:
+          - 30
+          - 90
+    outs:
+    - path: reports/automl.json
+      hash: md5
+      md5: b5d7988d0d2cff275b80beac08cb33bd
+      size: 135

@@ -1,0 +1,13 @@
+{
+  "top_global": {
+    "assainissement": 0.0843,
+    "ordures_nature": 0.0633,
+    "locataires": 0.05,
+    "niveau_superieur": 0.0479,
+    "aucun_niveau": 0.0281,
+    "proprietaires": 0.0232,
+    "bac_ordures": 0.0222,
+    "analphabetisme_10p": 0.0214
+  },
+  "explication_locale": "Cette école est classée rurale (probabilité 1.00) surtout à cause de : assainissement = 1.2, ordures_nature = 99.1, locataires = 0.2."
+}

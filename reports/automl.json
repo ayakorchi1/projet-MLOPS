@@ -1,0 +1,10 @@
+{
+  "flaml-30s": {
+    "famille": "lgbm",
+    "f1": 0.9594
+  },
+  "flaml-90s": {
+    "famille": "lgbm",
+    "f1": 0.9594
+  }
+}
