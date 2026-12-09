@@ -9,6 +9,11 @@ $env:PYTHONUTF8 = "1"
 $env:PYTHONIOENCODING = "utf-8"
 & ".venv\Scripts\Activate.ps1"
 
+function N {
+    # Lance une commande externe et envoie TOUTE sa sortie (erreurs comprises) dans le journal
+    $exe = $args[0]; $reste = @(); if ($args.Count -gt 1) { $reste = $args[1..($args.Count - 1)] }
+    & $exe @reste 2>&1 | ForEach-Object { Write-Host "$_" }
+}
 function Titre($t) { Write-Host "`n===== $t =====" -ForegroundColor Cyan }
 function Attendre-Url($url, $secondes) {
     for ($i = 0; $i -lt $secondes; $i += 3) {
@@ -25,7 +30,7 @@ function Param($ancien, $nouveau) {
     $texte = [IO.File]::ReadAllText($chemin, [Text.Encoding]::UTF8) -replace $ancien, $nouveau
     [IO.File]::WriteAllText($chemin, $texte, (New-Object Text.UTF8Encoding $false))
 }
-function Commit($message) { git add -A; git commit -q -m $message; git log --oneline -1 }
+function Commit($message) { N git add -A; N git commit -q -m $message; N git log --oneline -1 }
 
 Titre "Bloc 0.3 : serveur MLflow"
 if (-not (Attendre-Url "http://127.0.0.1:5000" 3)) {
@@ -43,53 +48,53 @@ git status --short | Select-Object -First 5
 Titre "Bloc B1 : DVC"
 if (-not (Test-Path .dvc)) { dvc init -q }
 New-Item -ItemType Directory ..\dvc-stockage -Force | Out-Null
-dvc remote add -d -f stockage ..\dvc-stockage
-dvc add data/raw/ecoles.xlsx data/raw/hcp_rgph2024.xlsx
+N dvc remote add -d -f stockage ..\dvc-stockage
+N dvc add data/raw/ecoles.xlsx data/raw/hcp_rgph2024.xlsx
 Commit "Bloc B : donnees suivies par DVC"
-dvc push
+N dvc push
 
 Titre "Bloc B3 : donnees v1 (ecoles seules)"
 Param "version: v2" "version: v1"
-dvc repro
+N dvc repro
 Get-Content reports/metrics.json
 Commit "Donnees v1 : ecoles seules"
-dvc push
+N dvc push
 
 Titre "Bloc B3 : donnees v2 (ecoles + HCP)"
 Param "version: v1" "version: v2"
-dvc repro
+N dvc repro
 Write-Host "--- dvc metrics diff (v1 -> v2) ---"
-dvc metrics diff
+N dvc metrics diff
 Commit "Donnees v2 : ecoles + HCP"
-dvc push
+N dvc push
 Write-Host "--- second dvc repro (rien ne doit etre relance) ---"
-dvc repro
+N dvc repro
 Get-Content reports/fusion.json
 
 Titre "Bloc C1 : deux autres forets"
 Param "n_estimators: 300" "n_estimators: 500"; Param "max_depth: 12" "max_depth: 16"
-dvc repro entrainer
+N dvc repro entrainer
 Param "n_estimators: 500" "n_estimators: 300"; Param "max_depth: 16" "max_depth: 8"
-dvc repro entrainer
+N dvc repro entrainer
 Param "max_depth: 8" "max_depth: 12"
-dvc repro entrainer
+N dvc repro entrainer
 Commit "Bloc C : trois forets comparees"
 
 Titre "Bloc D : resultats FLAML"
 Get-Content reports/automl.json
 
 Titre "Bloc E : registre et alias"
-python src/promouvoir.py
+N python src/promouvoir.py
 $meta = Get-Content models/meta.json | ConvertFrom-Json
 $prod = [int]$meta.version
 $autre = if ($prod % 2 -eq 0) { $prod - 1 } else { $prod + 1 }
 Write-Host "--- retour arriere : alias sur la version $autre ---"
-python src/promouvoir.py --version $autre
+N python src/promouvoir.py --version $autre
 Write-Host "--- retour a la version $prod ---"
-python src/promouvoir.py --version $prod
+N python src/promouvoir.py --version $prod
 
 Titre "Bloc H : SHAP"
-python src/expliquer.py
+N python src/expliquer.py
 Get-Content reports/shap.json
 
 Titre "Bloc F : Prefect"
@@ -98,17 +103,17 @@ if (-not (Attendre-Url "http://127.0.0.1:4200/api/health" 3)) { Fenetre "Prefect
 if (Attendre-Url "http://127.0.0.1:4200/api/health" 120) {
     prefect config set PREFECT_API_URL=http://127.0.0.1:4200/api | Out-Null
     Write-Host "--- passage complet ---"
-    python flows/pipeline.py --une-fois
+    N python flows/pipeline.py --une-fois
     Write-Host "--- echec volontaire : seuil_f1 0.99 ---"
     Param "seuil_f1: 0.80" "seuil_f1: 0.99"
-    python flows/pipeline.py --une-fois
+    N python flows/pipeline.py --une-fois
     Param "seuil_f1: 0.99" "seuil_f1: 0.80"
     Write-Host "--- planification cron (fenetre separee) ---"
     Fenetre "Prefect planification (laisser ouvert)" "`$env:PREFECT_API_URL='http://127.0.0.1:4200/api'; python flows/pipeline.py"
 } else { Write-Host "ERREUR : Prefect ne repond pas" }
 
 Titre "Tests de l'API (pytest)"
-python -m pytest -v
+N python -m pytest -v
 Commit "Blocs E, F, H : registre, Prefect, SHAP"
 
 Titre "TERMINE"

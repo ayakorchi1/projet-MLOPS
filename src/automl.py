@@ -25,17 +25,20 @@ def main():
         nom = f"flaml-{budget}s"
         journal = f"reports/flaml_{budget}s.log"
         with mlflow.start_run(run_name=nom) as run:
-            automl = AutoML()
+            automl = AutoML(mlflow_logging=False)  # c'est nous qui traçons dans MLflow (sinon FLAML ferme notre run)
             debut = time.time()
             automl.fit(X_tr, y_tr, task="classification", metric="f1", time_budget=budget,
                        split_type="group", groups=groupes, n_splits=3, seed=P["random_state"],
-                       log_file_name=journal, verbose=0)
+                       log_file_name=journal, verbose=0,
+                       skip_transform=True)     # pas de transformation cachée : le modèle extrait voit les mêmes colonnes
             duree = time.time() - debut
 
             modele = automl.model.estimator                     # le modèle sous-jacent
             f1_flaml = f1_score(y_te, automl.predict(X_te))
             f1_modele = f1_score(y_te, modele.predict(X_te))
-            assert abs(f1_flaml - f1_modele) < 1e-9, "Le modèle extrait ne prédit pas comme FLAML"
+            print(f"{nom} : test de non-régression F1 FLAML = {f1_flaml:.4f} | F1 modèle extrait = {f1_modele:.4f}")
+            if abs(f1_flaml - f1_modele) > 1e-6:
+                raise SystemExit("Echec du test de non-régression : le modèle extrait ne prédit pas comme FLAML")
 
             m = metriques(modele, X_te, y_te)
             if m["f1"] > P["seuil_fuite"]:
