@@ -1,0 +1,154 @@
+"""API REST du classifieur d'écoles (FastAPI).
+
+Routes :
+  GET  /                   application de test (page web)          ouverte
+  GET  /health             surveillance                              ouverte
+  GET  /v1/model-info      version et F1 du modèle en production     clé d'API
+  GET  /v1/communes        liste des communes (pour l'application)   clé d'API
+  POST /v1/predict         prédiction à partir des variables         clé d'API + débit limité
+  POST /v1/predict-ecole   prédiction à partir d'une commune + adresse  clé d'API + débit limité
+
+Sécurité en couches : HTTPS (au lancement), clé d'API (401), validation Pydantic (422),
+limite de débit (429), secrets hors du code, erreurs discrètes, journal sans données sensibles.
+"""
+import json
+import logging
+import os
+import secrets
+import sys
+import time
+import uuid
+from collections import defaultdict, deque
+from pathlib import Path
+
+import joblib
+import pandas as pd
+from dotenv import load_dotenv
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel, ConfigDict, Field, create_model
+
+RACINE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RACINE / "src"))
+from variables import HCP_COLS, construire  # noqa: E402
+
+load_dotenv(RACINE / ".env")
+CLE_API = os.environ["API_KEY"]                          # jamais écrite dans le code ni dans l'image
+LIMITE = int(os.environ.get("LIMITE_PAR_MINUTE", "10"))  # appels par minute et par clé
+DOSSIER = Path(os.environ.get("DOSSIER_MODELE", RACINE / "models"))
+
+modele = joblib.load(DOSSIER / "model.pkl")               # chargé une seule fois, au démarrage
+META = json.load(open(DOSSIER / "meta.json"))
+FEATURES = META["features"]
+COMMUNES = pd.read_csv(DOSSIER / "communes.csv", dtype={"code": str}).set_index("code")
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+journal = logging.getLogger("api")
+
+app = FastAPI(title="API écoles rurales", version=str(META["version"]))
+
+
+# ---------- Validation des entrées (Pydantic) ----------
+def _champ(nom):
+    if nom.startswith(("mot_", "region_", "adresse_avec")):
+        return (int, Field(ge=0, le=1))
+    if nom in ("population", "longueur_adresse"):
+        return (float, Field(ge=0))
+    if nom in ("taille_menage", "pers_par_piece", "fecondite", "age_mariage"):
+        return (float, Field(ge=0, le=100))
+    return (float, Field(ge=0, le=100))                   # pourcentages
+
+
+Variables = create_model("Variables", __config__=ConfigDict(extra="forbid"),
+                         **{f: _champ(f) for f in FEATURES})
+
+
+class Ecole(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    code_commune: str = Field(min_length=7, max_length=8, pattern=r"^\d+$")
+    adresse: str = Field(min_length=3, max_length=200)
+
+
+# ---------- Sécurité : clé d'API et limite de débit ----------
+def verifier_cle(cle: str | None = Header(default=None, alias="X-API-Key")) -> str:
+    if not cle or not secrets.compare_digest(cle, CLE_API):
+        raise HTTPException(status_code=401, detail="Cle d'API absente ou invalide")
+    return cle
+
+
+_appels: dict[str, deque] = defaultdict(deque)
+
+
+def limiter_debit(cle: str = Depends(verifier_cle)) -> str:
+    maintenant = time.time()
+    fenetre = _appels[cle]
+    while fenetre and maintenant - fenetre[0] > 60:
+        fenetre.popleft()
+    if len(fenetre) >= LIMITE:
+        raise HTTPException(status_code=429, detail="Trop d'appels : reessayez dans une minute")
+    fenetre.append(maintenant)
+    return cle
+
+
+# ---------- Journal de chaque requête (sans clé ni adresse) ----------
+@app.middleware("http")
+async def journaliser(request: Request, call_next):
+    rid, debut = uuid.uuid4().hex[:8], time.time()
+    try:
+        reponse = await call_next(request)
+    except Exception:                                      # erreur discrète : pas de trace Python
+        journal.exception("id=%s route=%s erreur interne", rid, request.url.path)
+        reponse = JSONResponse(status_code=500, content={"detail": "Erreur interne"})
+    journal.info("id=%s route=%s code=%s duree_ms=%.1f modele=v%s", rid, request.url.path,
+                 reponse.status_code, (time.time() - debut) * 1000, META["version"])
+    reponse.headers["X-Request-ID"] = rid
+    return reponse
+
+
+def _predire(X: pd.DataFrame) -> dict:
+    proba = float(modele.predict_proba(X[FEATURES])[0, 1])
+    return {"rural": int(proba >= 0.5), "probabilite_rural": round(proba, 4),
+            "version_modele": META["version"]}
+
+
+# ---------- Routes ----------
+@app.get("/", include_in_schema=False)
+def application():
+    return FileResponse(Path(__file__).parent / "static" / "index.html")
+
+
+@app.get("/health")
+def health():
+    return {"statut": "ok", "modele_charge": modele is not None}
+
+
+@app.get("/v1/model-info", dependencies=[Depends(verifier_cle)])
+def model_info():
+    return {k: META[k] for k in ("nom", "version", "run_name", "f1", "version_donnees")} | {
+        "nb_variables": len(FEATURES)}
+
+
+@app.get("/v1/communes", dependencies=[Depends(verifier_cle)])
+def communes():
+    c = COMMUNES.reset_index()[["code", "LL_COM", "LL_PROV", "LL_REG"]]
+    return c.rename(columns={"LL_COM": "commune", "LL_PROV": "province", "LL_REG": "region"}).to_dict("records")
+
+
+@app.post("/v1/predict", dependencies=[Depends(limiter_debit)])
+def predict(entree: Variables):
+    return _predire(pd.DataFrame([entree.model_dump()]))
+
+
+@app.post("/v1/predict-ecole", dependencies=[Depends(limiter_debit)])
+def predict_ecole(ecole: Ecole):
+    if ecole.code_commune not in COMMUNES.index:
+        raise HTTPException(status_code=404, detail="Commune inconnue")
+    c = COMMUNES.loc[ecole.code_commune]
+    ligne = pd.DataFrame([{"AdresseL": ecole.adresse, "LL_REG": c["LL_REG"], **c[HCP_COLS].to_dict()}])
+    X = construire(ligne, META["version_donnees"])
+    resultat = _predire(X)
+    resultat["commune"] = c["LL_COM"]
+    resultat["indicateurs"] = {k: float(c[k]) for k in
+                               ("population", "eau_courante", "assainissement", "analphabetisme_10p",
+                                "ordures_nature", "bois_energie")}
+    return resultat

@@ -1,0 +1,25 @@
+stages:
+  fusionner:
+    cmd: python src/fusionner.py
+    deps: [src/fusionner.py, src/variables.py, data/raw/ecoles.xlsx, data/raw/hcp_rgph2024.xlsx]
+    params: [donnees.ecoles, donnees.hcp, cible]
+    outs: [data/interim/ecoles_hcp.csv]
+    metrics: [reports/fusion.json: {cache: false}]
+
+  preparer:
+    cmd: python src/preparer.py
+    deps: [src/preparer.py, src/variables.py, data/interim/ecoles_hcp.csv]
+    params: [donnees.version, test_size, random_state]
+    outs: [data/processed]
+
+  entrainer:
+    cmd: python src/entrainer.py
+    deps: [src/entrainer.py, src/commun.py, data/processed]
+    params: [logistique, foret]
+    metrics: [reports/metrics.json: {cache: false}]
+
+  automl:
+    cmd: python src/automl.py
+    deps: [src/automl.py, src/commun.py, data/processed]
+    params: [automl]
+    metrics: [reports/automl.json: {cache: false}]

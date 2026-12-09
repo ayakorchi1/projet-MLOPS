@@ -1,0 +1,15 @@
+.venv
+.git
+.github
+.dvc
+data
+mlruns
+mlflow.db
+reports
+tests
+flows
+k8s
+.env
+*.pem
+*.key
+__pycache__

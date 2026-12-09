@@ -1,0 +1,28 @@
+# Tous les réglages du projet : ne jamais les écrire en dur dans le code.
+donnees:
+  ecoles: data/raw/ecoles.xlsx
+  hcp: data/raw/hcp_rgph2024.xlsx
+  version: v2          # v1 = écoles seules ; v2 = écoles + indicateurs HCP
+
+cible: rural           # 1 = école en commune rurale, 0 = commune urbaine (Mun. / Arrond.)
+test_size: 0.25
+random_state: 42
+
+logistique:
+  C: 1.0
+  max_iter: 2000
+
+foret:
+  n_estimators: 300
+  max_depth: 12
+
+automl:
+  budgets: [30, 90]    # secondes de recherche FLAML
+
+seuil_f1: 0.80         # règle de qualité : en dessous, aucun modèle n'est promu
+seuil_fuite: 0.995     # au-dessus, on soupçonne une fuite de données (vérifier avec la permutation)
+
+mlflow:
+  tracking_uri: http://127.0.0.1:5000   # serveur MLflow du cours (la CI utilise MLFLOW_TRACKING_URI)
+  experience: ecoles-rural
+  modele: classifieur-ecoles

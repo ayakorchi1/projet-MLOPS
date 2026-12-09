@@ -1,0 +1,36 @@
+name: pipeline-mlops
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    env:
+      SEUIL_F1: "0.75"                          # seuil propre à la CI (échantillon plus petit)
+      MLFLOW_TRACKING_URI: sqlite:///mlflow.db  # pas de serveur MLflow sur la machine de la CI
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.12'}
+      - run: pip install -r requirements-ci.txt
+      # La CI n'a pas accès au stockage DVC local : elle recrée les données depuis l'échantillon versionné
+      - name: Recreer les donnees
+        run: |
+          mkdir -p data/raw
+          cp tests/data/ecoles_echantillon.xlsx data/raw/ecoles.xlsx
+          cp tests/data/hcp_rgph2024.xlsx data/raw/hcp_rgph2024.xlsx
+      - name: Budgets AutoML courts
+        run: |
+          sed -i 's/budgets: \[.*\]/budgets: [10]/' params.yaml
+      - run: dvc repro
+      - run: python verifier_qualite.py
+      - run: python src/promouvoir.py
+      - run: pytest -v
+      - name: Conserver les rapports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports
+          path: reports/

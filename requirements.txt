@@ -1,0 +1,22 @@
+# Environnement complet du projet (Python 3.11 à 3.13 ; pas 3.14 : FLAML ne s'y installe pas)
+scikit-learn
+pandas
+numpy
+openpyxl
+pyyaml
+joblib
+skops
+dvc
+mlflow
+flaml[automl]
+prefect
+shap
+matplotlib
+fastapi
+uvicorn
+pydantic
+python-dotenv
+pytest
+httpx2
+trustme
+requests

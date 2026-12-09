@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Application de test – École rurale ou urbaine ?</title>
+<style>
+  :root { --fond:#f6f5f2; --carte:#fff; --texte:#1f2328; --doux:#6b6f76; --ligne:#e3e1dc;
+          --rural:#2f7d4f; --urbain:#2b5fa8; --erreur:#b4232c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:760px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:1.6rem; margin:0 0 4px; }
+  .sous { color:var(--doux); margin:0 0 24px; line-height:1.5; }
+  .carte { background:var(--carte); border:1px solid var(--ligne); border-radius:12px; padding:20px; margin-bottom:16px; }
+  .carte h2 { font-size:1rem; margin:0 0 12px; display:flex; gap:8px; align-items:center; }
+  .num { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--texte); color:#fff; font-size:.75rem; }
+  label { display:block; font-size:.85rem; color:var(--doux); margin:10px 0 4px; }
+  input { width:100%; padding:10px 12px; border:1px solid var(--ligne); border-radius:8px; font-size:1rem; }
+  input:focus { outline:2px solid var(--urbain); border-color:transparent; }
+  .ligne { display:flex; gap:10px; }
+  .ligne input { flex:1; }
+  button { padding:10px 18px; border:0; border-radius:8px; background:var(--texte); color:#fff; font-size:.95rem; cursor:pointer; }
+  button:disabled { opacity:.4; cursor:default; }
+  .info { font-size:.85rem; color:var(--doux); margin-top:8px; min-height:1.2em; }
+  .erreur { color:var(--erreur); }
+  .exemples { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .exemples span { font-size:.8rem; padding:4px 10px; border:1px solid var(--ligne); border-radius:99px; cursor:pointer; }
+  #resultat { display:none; }
+  .verdict { font-size:1.5rem; font-weight:650; margin:0 0 4px; }
+  .barre { height:14px; border-radius:7px; background:var(--urbain); overflow:hidden; margin:12px 0 4px; }
+  .barre div { height:100%; background:var(--rural); transition:width .5s; }
+  .legende { display:flex; justify-content:space-between; font-size:.8rem; color:var(--doux); }
+  table { width:100%; border-collapse:collapse; margin-top:14px; font-size:.9rem; }
+  td { padding:7px 4px; border-top:1px solid var(--ligne); }
+  td:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+  .pied { font-size:.8rem; color:var(--doux); margin-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>École rurale ou urbaine ?</h1>
+  <p class="sous">Application de test du modèle en production. Elle appelle l'API sécurisée :
+    choisissez une commune et tapez l'adresse d'une école, le modèle prédit si elle est en milieu rural
+    à partir des indicateurs du recensement HCP 2024 de la commune et des mots de l'adresse.</p>
+
+  <section class="carte">
+    <h2><span class="num">1</span> Se connecter avec la clé d'API</h2>
+    <div class="ligne">
+      <input id="cle" type="password" placeholder="Clé d'API (en-tête X-API-Key)" autocomplete="off">
+      <button id="connexion">Se connecter</button>
+    </div>
+    <p class="info" id="info-cle"></p>
+  </section>
+
+  <section class="carte">
+    <h2><span class="num">2</span> Décrire l'école</h2>
+    <label for="commune">Commune</label>
+    <input id="commune" list="liste-communes" placeholder="Tapez le nom d'une commune…" disabled>
+    <datalist id="liste-communes"></datalist>
+    <label for="adresse">Adresse de l'école</label>
+    <input id="adresse" placeholder="ex. Douar Ait Ali ou 12 rue Ibn Sina" disabled>
+    <div class="exemples">
+      <span data-a="Douar Ouled Ahmed">Douar Ouled Ahmed</span>
+      <span data-a="Hay Al Massira, rue 5">Hay Al Massira, rue 5</span>
+      <span data-a="Avenue Mohammed V">Avenue Mohammed V</span>
+      <span data-a="Centre de la commune">Centre de la commune</span>
+    </div>
+    <p style="margin-top:14px"><button id="predire" disabled>Prédire</button></p>
+    <p class="info" id="info-pred"></p>
+  </section>
+
+  <section class="carte" id="resultat">
+    <p class="verdict" id="verdict"></p>
+    <div class="barre"><div id="jauge" style="width:0%"></div></div>
+    <div class="legende"><span>Rural</span><span id="pourcent"></span><span>Urbain</span></div>
+    <table id="indicateurs"></table>
+    <p class="pied" id="pied"></p>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let communes = [];
+const NOMS = { population: "Population (RGPH 2024)", eau_courante: "Ménages avec eau courante (%)",
+  assainissement: "Raccordés à l'assainissement (%)", analphabetisme_10p: "Analphabétisme des 10 ans et plus (%)",
+  ordures_nature: "Ordures jetées dans la nature (%)", bois_energie: "Cuisine au bois (%)" };
+const MESSAGES = { 401: "Clé d'API absente ou invalide (401).", 404: "Commune inconnue (404).",
+  422: "Données invalides (422) : vérifiez la commune et l'adresse.", 429: "Trop d'appels (429) : attendez une minute." };
+
+async function appeler(chemin, options = {}) {
+  const r = await fetch(chemin, { ...options, headers: { "X-API-Key": $("cle").value,
+    "Content-Type": "application/json", ...(options.headers || {}) } });
+  const corps = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(MESSAGES[r.status] || `Erreur ${r.status}`);
+  return corps;
+}
+
+$("connexion").onclick = async () => {
+  $("info-cle").className = "info"; $("info-cle").textContent = "Connexion…";
+  try {
+    const info = await appeler("/v1/model-info");
+    communes = await appeler("/v1/communes");
+    $("liste-communes").innerHTML = communes
+      .map(c => `<option value="${c.commune} — ${c.province.replace(/^.*?:\s*/, "")}">`).join("");
+    $("info-cle").textContent = `Connectée : modèle ${info.nom} v${info.version} (${info.run_name}), `
+      + `F1 = ${Number(info.f1).toFixed(3)}, ${communes.length} communes.`;
+    ["commune", "adresse", "predire"].forEach(id => $(id).disabled = false);
+  } catch (e) { $("info-cle").className = "info erreur"; $("info-cle").textContent = e.message; }
+};
+
+document.querySelectorAll(".exemples span").forEach(s => s.onclick = () => $("adresse").value = s.dataset.a);
+
+$("predire").onclick = async () => {
+  const choisie = communes.find(c => `${c.commune} — ${c.province.replace(/^.*?:\s*/, "")}` === $("commune").value);
+  $("info-pred").className = "info";
+  if (!choisie) { $("info-pred").className = "info erreur"; $("info-pred").textContent = "Choisissez une commune dans la liste."; return; }
+  $("info-pred").textContent = "Prédiction…";
+  try {
+    const r = await appeler("/v1/predict-ecole", { method: "POST",
+      body: JSON.stringify({ code_commune: String(choisie.code), adresse: $("adresse").value }) });
+    const p = r.probabilite_rural;
+    $("verdict").textContent = r.rural ? "École en milieu RURAL" : "École en milieu URBAIN";
+    $("verdict").style.color = r.rural ? "var(--rural)" : "var(--urbain)";
+    $("jauge").style.width = `${(p * 100).toFixed(1)}%`;
+    $("pourcent").textContent = `probabilité rural : ${(p * 100).toFixed(1)} %`;
+    $("indicateurs").innerHTML = Object.entries(r.indicateurs)
+      .map(([k, v]) => `<tr><td>${NOMS[k] || k}</td><td>${k === "population" ? v.toLocaleString("fr-FR") : v.toFixed(1)}</td></tr>`).join("");
+    $("pied").textContent = `Commune : ${r.commune} · modèle v${r.version_modele} · `
+      + `le vrai milieu de cette commune n'est pas envoyé au modèle.`;
+    $("resultat").style.display = "block"; $("info-pred").textContent = "";
+  } catch (e) { $("info-pred").className = "info erreur"; $("info-pred").textContent = e.message; }
+};
+</script>
+</body>
+</html>

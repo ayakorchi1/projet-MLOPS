@@ -1,0 +1,17 @@
+# Intégration continue : pipeline + tests, sans Prefect ni Docker
+scikit-learn
+pandas
+numpy
+openpyxl
+pyyaml
+joblib
+skops
+dvc
+mlflow
+flaml[automl]
+fastapi
+uvicorn
+pydantic
+python-dotenv
+pytest
+httpx2
