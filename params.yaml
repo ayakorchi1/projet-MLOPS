@@ -2,7 +2,7 @@
 donnees:
   ecoles: data/raw/ecoles.xlsx
   hcp: data/raw/hcp_rgph2024.xlsx
-  version: v1          # v1 = écoles seules ; v2 = écoles + indicateurs HCP
+  version: v2          # v1 = écoles seules ; v2 = écoles + indicateurs HCP
 
 cible: rural           # 1 = école en commune rurale, 0 = commune urbaine (Mun. / Arrond.)
 test_size: 0.25

@@ -50,22 +50,22 @@ stages:
       size: 2842
     params:
       params.yaml:
-        donnees.version: v1
+        donnees.version: v2
         random_state: 42
         test_size: 0.25
     outs:
     - path: data/processed
       hash: md5
-      md5: 1a68420864e1ff9f548e397ac412869c.dir
-      size: 813857
+      md5: 15580301ea71dc1214a1d2a76f419add.dir
+      size: 2284810
       nfiles: 4
   entrainer:
     cmd: python src/entrainer.py
     deps:
     - path: data/processed
       hash: md5
-      md5: 1a68420864e1ff9f548e397ac412869c.dir
-      size: 813857
+      md5: 15580301ea71dc1214a1d2a76f419add.dir
+      size: 2284810
       nfiles: 4
     - path: src/commun.py
       hash: md5
@@ -86,5 +86,5 @@ stages:
     outs:
     - path: reports/metrics.json
       hash: md5
-      md5: cc88fb45b0bc70c6d12ac42ce976565c
+      md5: edad1e5423e9115315a79b71b48598c5
       size: 66
