@@ -6,8 +6,9 @@ Set-Location $projet
 New-Item -ItemType Directory logs -Force | Out-Null
 Start-Transcript -Path "logs\etape2.log" -Force | Out-Null
 $env:PYTHONUTF8 = "1"
-& ".venv\Scripts\Activate.ps1"
+# PATH de Windows (kind, kubectl) PUIS le Python du projet en premier
 $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User") + ";" + $env:Path
+& ".venv\Scripts\Activate.ps1"
 $env:API_KEY = ((Get-Content .env | Select-String "^API_KEY=").ToString().Split("=", 2))[1]
 
 function N {
@@ -51,9 +52,9 @@ docker info *> $null
 if ($LASTEXITCODE -ne 0) { Write-Host "ERREUR : Docker ne demarre pas"; Stop-Transcript; Read-Host "Entree"; exit 1 }
 N docker build -t ecoles-api:1.0 .
 docker rm -f ecoles-api *> $null
-N docker run -d --name ecoles-api -p 8000:8000 -e API_KEY=$env:API_KEY ecoles-api:1.0
-if (Attendre-Url "http://localhost:8000/health" 60) {
-    N python scripts/appels_api.py http://localhost:8000
+N docker run -d --name ecoles-api -p 8001:8000 -e API_KEY=$env:API_KEY ecoles-api:1.0
+if (Attendre-Url "http://localhost:8001/health" 60) {
+    N python scripts/appels_api.py http://localhost:8001
     Write-Host "--- utilisateur dans le conteneur ---"; docker exec ecoles-api whoami
     Write-Host "--- cle dans l'historique de l'image ? (rien = bien) ---"; docker history --no-trunc ecoles-api:1.0 | Select-String $env:API_KEY
     N docker logs --tail 8 ecoles-api
@@ -94,15 +95,15 @@ N kubectl rollout status deployment/ecoles-api --timeout=180s
 N kubectl get deployment ecoles-api -o wide
 
 Write-Host "--- appel par le Service ---"
-$pf = Start-Process kubectl -ArgumentList "port-forward", "service/ecoles-api", "8080:80" -PassThru -WindowStyle Hidden
+$pf = Start-Process kubectl -ArgumentList "port-forward", "service/ecoles-api", "8081:80" -PassThru -WindowStyle Hidden
 Start-Sleep 6
-N python scripts/appels_api.py http://localhost:8080
+N python scripts/appels_api.py http://localhost:8081
 Stop-Process -Id $pf.Id -ErrorAction SilentlyContinue
 
 N git add -A; git commit -q -m "Blocs I, J, K : API, Docker, Kubernetes"; git log --oneline -1
 
 Titre "TERMINE"
 Write-Host "Le cluster tp-mlops tourne toujours (pour vos captures). Pour le supprimer : kind delete cluster --name tp-mlops"
-Write-Host "Application dans le cluster : kubectl port-forward service/ecoles-api 8080:80  puis http://localhost:8080/"
+Write-Host "Application dans le cluster : kubectl port-forward service/ecoles-api 8081:80  puis http://localhost:8081/"
 Stop-Transcript | Out-Null
 Read-Host "Appuyez sur Entree pour fermer"
