@@ -13,3 +13,6 @@ reports/*.log
 mlartifacts/
 logs/
 .pytest_cache/
+pour-binome/
+*.tar
+*.tar.gz

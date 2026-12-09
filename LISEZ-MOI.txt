@@ -1,0 +1,43 @@
+ATLAS DES ECOLES - application du projet MLOps
+==============================================
+
+L'application predit si une ecole primaire publique du Maroc est en milieu rural
+ou urbain, a partir du profil de sa commune au recensement HCP 2024.
+
+CE QU'IL FAUT
+- Docker Desktop installe et lance (https://www.docker.com/products/docker-desktop/)
+- Environ 2 Go d'espace libre
+
+LANCER L'APPLICATION (methode simple, Windows)
+1. Mets les fichiers de ce dossier ensemble, dans un meme dossier.
+2. Ouvre Docker Desktop et attends qu'il soit pret.
+3. Double-clique sur lancer-atlas.bat.
+   La premiere fois, l'image est chargee (1 a 2 minutes).
+4. Le navigateur s'ouvre sur http://localhost:8002
+
+LANCER A LA MAIN (Windows, Mac ou Linux)
+  docker load -i atlas-ecoles-1.2.tar.gz
+  docker run -d --name atlas-ecoles -p 8002:8000 -e API_KEY=choisis-une-cle ecoles-api:1.2
+  puis ouvre http://localhost:8002
+
+ARRETER
+  docker rm -f atlas-ecoles
+
+LES PAGES
+- Accueil : la question et les chiffres cles
+- Tester une ecole : choisis une commune, une adresse (des adresses d'ecoles sont proposees), puis "Predire le milieu"
+- Modeles : scores des modeles et raison du choix
+- Explications : graphiques SHAP
+- Donnees et methode : sources et etapes du projet
+
+L'API
+- Documentation : http://localhost:8002/docs
+- Les routes /v1/... demandent l'en-tete X-API-Key avec la cle passee dans API_KEY.
+- L'application web n'a pas besoin de la cle.
+
+SI CA NE MARCHE PAS
+- "port is already allocated" : un autre programme utilise le port 8002.
+  Remplace -p 8002:8000 par -p 8010:8000 et ouvre http://localhost:8010
+- Docker ne repond pas : ouvre Docker Desktop et attends qu'il soit pret.
+
+Code du projet : https://github.com/ayakorchi1/projet-MLOPS
