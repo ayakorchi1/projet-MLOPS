@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tester une école | Atlas des écoles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700;800&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="predire">
+<header class="entete">
+  <div class="entete-int">
+    <a class="marque" href="/">Atlas des écoles<small>Maroc, recensement 2024</small></a>
+    <nav aria-label="Pages">
+      <a href="/">Accueil</a>
+      <a href="/predire" aria-current="page">Tester une école</a>
+      <a href="/modeles">Modèles</a>
+      <a href="/explicabilite">Explications</a>
+      <a href="/methode">Données et méthode</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="colonne">
+    <h1>Tester une école</h1>
+    <p class="chapeau">Le milieu officiel de la commune n'est jamais transmis au modèle : il le déduit des indicateurs du recensement.</p>
+  </div>
+
+  <form class="formulaire" id="formulaire" novalidate>
+    <div>
+      <label for="commune">Commune</label>
+      <input id="commune" list="liste-communes" autocomplete="off" placeholder="Commencez à taper un nom" disabled>
+      <datalist id="liste-communes"></datalist>
+      <p class="aide" id="aide-commune">Chargement de la liste des communes</p>
+    </div>
+    <div>
+      <label for="adresse">Adresse de l'école</label>
+      <input id="adresse" autocomplete="off" placeholder="Par exemple : Douar Ait Ali" disabled>
+      <div class="exemples" aria-label="Adresses d'exemple">
+        <button type="button">Douar Ouled Ahmed</button>
+        <button type="button">Hay Al Massira, rue 5</button>
+        <button type="button">Avenue Mohammed V</button>
+        <button type="button">Centre de la commune</button>
+      </div>
+    </div>
+    <div class="envoi">
+      <button class="bouton" id="predire" type="submit" disabled>Prédire le milieu</button>
+      <span class="note" id="etat" role="status"></span>
+    </div>
+  </form>
+
+  <article class="fiche" id="fiche" hidden aria-live="polite">
+    <div class="tampon" id="tampon"></div>
+    <h2 id="fiche-titre"></h2>
+    <p class="lieu" id="fiche-lieu"></p>
+    <div class="echelle">
+      <div class="piste"><div class="curseur" id="curseur"></div></div>
+      <div class="bornes"><span>Urbain</span><span id="proba"></span><span>Rural</span></div>
+    </div>
+    <h3>Profil de la commune (RGPH 2024)</h3>
+    <table><tbody id="indicateurs"></tbody></table>
+  </article>
+</main>
+<footer class="pied">
+  <div class="pied-int">
+    <span>Projet MLOps, filière 5IASD. Données : data.gov.ma et HCP (RGPH 2024).</span>
+    <span id="version-modele"></span>
+  </div>
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

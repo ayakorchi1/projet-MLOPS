@@ -32,6 +32,7 @@ import pandas as pd
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, create_model
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -126,9 +127,24 @@ def _predire(X: pd.DataFrame) -> dict:
 
 
 # ---------- Routes ----------
+STATIQUE = Path(__file__).parent / "static"
+app.mount("/static", StaticFiles(directory=STATIQUE), name="static")
+PAGES = {"": "index.html", "predire": "predire.html", "modeles": "modeles.html",
+         "explicabilite": "explicabilite.html", "methode": "methode.html"}
+
+
 @app.get("/", include_in_schema=False)
 def application():
-    return FileResponse(Path(__file__).parent / "static" / "index.html")
+    return FileResponse(STATIQUE / "index.html")
+
+
+def _route_page(fichier: str):
+    return lambda: FileResponse(STATIQUE / fichier)
+
+
+for _nom, _fichier in PAGES.items():
+    if _nom:  # une route explicite par page : /health et /docs ne sont jamais masqués
+        app.add_api_route(f"/{_nom}", _route_page(_fichier), methods=["GET"], include_in_schema=False)
 
 
 @app.get("/health")
@@ -215,6 +231,8 @@ def app_resume():
     if not fichier.exists():
         raise HTTPException(404, "Résumé absent : lancez python src/figures.py")
     resume = json.load(open(fichier, encoding="utf-8"))
+    if (RAPPORTS / "fusion.json").exists():
+        resume["fusion"] = json.load(open(RAPPORTS / "fusion.json", encoding="utf-8"))
     resume["figures"] = [nom for nom, chemin in FIGURES.items() if chemin.exists()]
     return resume
 

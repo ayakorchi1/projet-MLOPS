@@ -1,0 +1,130 @@
+/* Atlas des écoles — feuille de style commune à toutes les pages */
+:root {
+  --papier: #f3f4f1;
+  --blanc: #fbfbf9;
+  --encre: #1c2b2a;
+  --encre-douce: #56625f;
+  --filet: #cfd5cf;
+  --rural: #5b6b2e;
+  --rural-fond: #eef0e2;
+  --urbain: #33557a;
+  --urbain-fond: #e6ecf2;
+  --erreur: #9c2f2f;
+  --titre: "Bitter", Georgia, "Times New Roman", serif;
+  --texte: "Public Sans", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--papier); color: var(--encre); font: 400 1rem/1.6 var(--texte); }
+a { color: var(--encre); text-underline-offset: 3px; }
+a:hover { color: var(--urbain); }
+:focus-visible { outline: 3px solid var(--urbain); outline-offset: 2px; }
+img { max-width: 100%; height: auto; display: block; }
+
+/* En-tête et navigation */
+.entete { border-bottom: 1px solid var(--filet); background: var(--blanc); }
+.entete-int { max-width: 1080px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: baseline; gap: 32px; flex-wrap: wrap; }
+.marque { font: 700 1.2rem/1 var(--titre); text-decoration: none; letter-spacing: -0.01em; }
+.marque small { font: 400 .8rem var(--texte); color: var(--encre-douce); margin-left: 8px; }
+nav { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
+nav a { text-decoration: none; padding: 6px 10px; border-radius: 4px; color: var(--encre-douce); font-size: .95rem; }
+nav a:hover { color: var(--encre); background: var(--papier); }
+nav a[aria-current="page"] { color: var(--encre); font-weight: 600; box-shadow: inset 0 -2px 0 var(--encre); border-radius: 0; }
+
+/* Corps */
+main { max-width: 1080px; margin: 0 auto; padding: 48px 24px 80px; }
+.colonne { max-width: 68ch; }
+h1 { font: 700 clamp(2rem, 4.5vw, 3.1rem)/1.12 var(--titre); letter-spacing: -0.02em; margin: 0 0 20px; max-width: 18ch; }
+h2 { font: 600 1.5rem/1.25 var(--titre); margin: 56px 0 12px; }
+h3 { font: 600 1.1rem/1.3 var(--titre); margin: 28px 0 8px; }
+p { margin: 0 0 14px; }
+.chapeau { font-size: 1.15rem; color: var(--encre-douce); max-width: 60ch; }
+.note { font-size: .875rem; color: var(--encre-douce); }
+.erreur { color: var(--erreur); }
+
+/* Boutons */
+.bouton { display: inline-block; font: 600 1rem var(--texte); padding: 11px 20px; border-radius: 4px; border: 1px solid var(--encre);
+  background: var(--encre); color: var(--blanc); cursor: pointer; text-decoration: none; }
+.bouton:hover { background: var(--urbain); border-color: var(--urbain); color: var(--blanc); }
+.bouton.secondaire { background: transparent; color: var(--encre); }
+.bouton.secondaire:hover { background: var(--blanc); color: var(--encre); }
+.bouton:disabled { opacity: .45; cursor: default; }
+
+/* Accueil */
+.accueil { display: grid; grid-template-columns: 1.3fr 1fr; gap: 56px; align-items: end; padding-bottom: 40px; border-bottom: 1px solid var(--filet); }
+.accueil .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+.chiffres { margin: 0; display: grid; gap: 18px; }
+.chiffres div { border-left: 3px solid var(--filet); padding-left: 14px; }
+.chiffres dt { font-size: .9rem; color: var(--encre-douce); }
+.chiffres dd { margin: 0; font: 600 1.6rem/1.2 var(--titre); }
+.pages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 40px; }
+.pages h3 { margin-top: 0; }
+.pages p { color: var(--encre-douce); font-size: .95rem; }
+
+/* Formulaire de prédiction */
+.formulaire { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; margin: 28px 0 8px; max-width: 760px; }
+.formulaire label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 6px; }
+.formulaire input { width: 100%; font: 1rem var(--texte); padding: 10px 12px; border: 1px solid #b9c1ba; border-radius: 4px; background: var(--blanc); color: var(--encre); }
+.formulaire .aide { font-size: .825rem; color: var(--encre-douce); margin-top: 6px; }
+.exemples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.exemples button { font: .825rem var(--texte); background: transparent; border: 1px dashed #b9c1ba; border-radius: 3px; padding: 3px 8px; cursor: pointer; color: var(--encre-douce); }
+.exemples button:hover { border-style: solid; color: var(--encre); }
+.envoi { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; }
+
+/* Fiche résultat avec tampon */
+.fiche { position: relative; max-width: 760px; margin-top: 32px; background: var(--blanc); border: 1px solid var(--filet); padding: 28px 32px 24px; }
+.fiche[hidden] { display: none; }
+.fiche h2 { margin: 0 0 4px; font-size: 1.35rem; padding-right: 170px; }
+.fiche .lieu { color: var(--encre-douce); margin: 0 0 20px; padding-right: 170px; }
+.tampon { position: absolute; top: 24px; right: 28px; transform: rotate(-8deg); border: 3px double currentColor; border-radius: 6px;
+  padding: 8px 16px; font: 800 1.5rem/1 var(--titre); letter-spacing: .06em; opacity: .9; }
+.tampon small { display: block; font: 600 .7rem/1.4 var(--texte); letter-spacing: 0; text-align: center; margin-top: 4px; }
+.tampon.rural { color: var(--rural); } .tampon.urbain { color: var(--urbain); }
+@media (prefers-reduced-motion: no-preference) {
+  .fiche.vient .tampon { animation: tampon .35s cubic-bezier(.2,.9,.3,1.3); }
+  @keyframes tampon { from { transform: rotate(-8deg) scale(1.6); opacity: 0; } to { transform: rotate(-8deg) scale(1); opacity: .9; } }
+}
+.echelle { margin: 0 0 22px; }
+.echelle .piste { position: relative; height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--urbain-fond), var(--rural-fond)); border: 1px solid var(--filet); }
+.echelle .curseur { position: absolute; top: -6px; width: 4px; height: 20px; background: var(--encre); border-radius: 2px; transform: translateX(-2px); transition: left .4s; }
+.echelle .bornes { display: flex; justify-content: space-between; font-size: .8rem; color: var(--encre-douce); margin-top: 6px; }
+
+/* Tableaux */
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th { text-align: left; font-weight: 600; font-size: .85rem; color: var(--encre-douce); padding: 8px 10px; border-bottom: 2px solid var(--encre); }
+td { padding: 9px 10px; border-bottom: 1px solid var(--filet); }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+tr.retenu td { background: var(--rural-fond); font-weight: 600; }
+.defile { overflow-x: auto; }
+
+/* Figures */
+.figure { margin: 24px 0 0; }
+.figure img { background: #fff; border: 1px solid var(--filet); }
+.figure figcaption { font-size: .9rem; color: var(--encre-douce); margin-top: 10px; max-width: 68ch; }
+.deux { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+
+/* Méthode : étapes */
+ol.etapes { list-style: none; counter-reset: e; padding: 0; margin: 20px 0 0; max-width: 72ch; }
+ol.etapes li { counter-increment: e; position: relative; padding: 0 0 22px 52px; border-left: 1px solid var(--filet); margin-left: 16px; }
+ol.etapes li:last-child { border-left-color: transparent; }
+ol.etapes li::before { content: counter(e); position: absolute; left: -16px; top: 0; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--blanc); border: 1px solid var(--encre); display: grid; place-items: center; font: 600 .9rem var(--titre); }
+ol.etapes strong { display: block; font-family: var(--titre); font-size: 1.05rem; }
+.outils { display: grid; grid-template-columns: 170px 1fr; gap: 0; max-width: 72ch; margin-top: 12px; }
+.outils dt, .outils dd { padding: 9px 0; border-bottom: 1px solid var(--filet); margin: 0; }
+.outils dt { font-weight: 600; }
+
+/* Pied de page */
+.pied { border-top: 1px solid var(--filet); }
+.pied-int { max-width: 1080px; margin: 0 auto; padding: 20px 24px 32px; font-size: .85rem; color: var(--encre-douce); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+@media (max-width: 800px) {
+  .accueil, .deux, .pages, .formulaire { grid-template-columns: 1fr; }
+  .accueil { gap: 32px; }
+  main { padding-top: 32px; }
+  nav { margin-left: 0; }
+  .fiche { padding: 22px 20px; }
+  .fiche h2, .fiche .lieu { padding-right: 0; }
+  .tampon { position: static; display: inline-block; margin-bottom: 16px; }
+  .outils { grid-template-columns: 1fr; } .outils dt { border-bottom: 0; padding-bottom: 0; }
+}

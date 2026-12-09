@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modèles | Atlas des écoles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700;800&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="modeles">
+<header class="entete">
+  <div class="entete-int">
+    <a class="marque" href="/">Atlas des écoles<small>Maroc, recensement 2024</small></a>
+    <nav aria-label="Pages">
+      <a href="/">Accueil</a>
+      <a href="/predire">Tester une école</a>
+      <a href="/modeles" aria-current="page">Modèles</a>
+      <a href="/explicabilite">Explications</a>
+      <a href="/methode">Données et méthode</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="colonne">
+    <h1>Modèles</h1>
+    <p class="chapeau" id="resume-choix">Chargement des résultats</p>
+  </div>
+
+  <h2>Scores sur le jeu de test</h2>
+  <p class="colonne">Le test regroupe 25 % des communes, tenues à l'écart pendant l'entraînement : aucune école
+    d'une commune de test n'a servi à apprendre. La ligne surlignée est le modèle en service.</p>
+  <div class="defile"><table id="table-modeles"></table></div>
+
+  <h2>Comment le modèle en service a été choisi</h2>
+  <div class="colonne" id="regle"></div>
+
+  <h2>Comparaison visuelle</h2>
+  <figure class="figure"><img src="/app/figures/comparaison_modeles" alt="Score F1, précision, rappel et AUC de chaque modèle">
+    <figcaption>Chaque ligne est un modèle, chaque point une mesure. Le F1, en bleu, sert à choisir : il résume en un
+      seul nombre la précision et le rappel sur les écoles rurales.</figcaption></figure>
+
+  <div class="deux">
+    <figure class="figure"><img src="/app/figures/v1_v2" alt="F1 avec et sans les indicateurs du recensement">
+      <figcaption>Mêmes modèles, mêmes réglages, deux versions des données suivies par DVC : les écoles seules (v1),
+        puis les écoles complétées par le recensement (v2).</figcaption></figure>
+    <figure class="figure"><img src="/app/figures/matrice_confusion" alt="Matrice de confusion du modèle en service">
+      <figcaption>Les erreurs du modèle en service sur le test. Il ne manque aucune école rurale ; ses erreurs sont
+        des écoles urbaines classées rurales.</figcaption></figure>
+  </div>
+
+  <h2>Recherche automatique avec FLAML</h2>
+  <figure class="figure"><img src="/app/figures/flaml_recherche" alt="Meilleur F1 trouvé par FLAML au fil de la recherche">
+    <figcaption>FLAML essaie des configurations pendant un temps fixé et garde la meilleure. Son journal ne conserve
+      que les essais qui améliorent le score. En validation, il approche 1,0 ; sur le test, il descend à 0,959 :
+      la recherche s'est trop ajustée à ses propres découpages.</figcaption></figure>
+</main>
+<footer class="pied">
+  <div class="pied-int">
+    <span>Projet MLOps, filière 5IASD. Données : data.gov.ma et HCP (RGPH 2024).</span>
+    <span id="version-modele"></span>
+  </div>
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

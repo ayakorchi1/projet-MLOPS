@@ -3,227 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Application de test – École rurale ou urbaine ?</title>
-<style>
-  :root { --fond:#f6f5f2; --carte:#fff; --texte:#1f2328; --doux:#6b6f76; --ligne:#e3e1dc;
-          --rural:#2f7d4f; --urbain:#2b5fa8; --erreur:#b4232c; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--fond); color:var(--texte); }
-  main { max-width:760px; margin:0 auto; padding:32px 20px 60px; }
-  h1 { font-size:1.6rem; margin:0 0 4px; }
-  .sous { color:var(--doux); margin:0 0 24px; line-height:1.5; }
-  .carte { background:var(--carte); border:1px solid var(--ligne); border-radius:12px; padding:20px; margin-bottom:16px; }
-  .carte h2 { font-size:1rem; margin:0 0 12px; display:flex; gap:8px; align-items:center; }
-  .num { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--texte); color:#fff; font-size:.75rem; }
-  label { display:block; font-size:.85rem; color:var(--doux); margin:10px 0 4px; }
-  input { width:100%; padding:10px 12px; border:1px solid var(--ligne); border-radius:8px; font-size:1rem; }
-  input:focus { outline:2px solid var(--urbain); border-color:transparent; }
-  .ligne { display:flex; gap:10px; }
-  .ligne input { flex:1; }
-  button { padding:10px 18px; border:0; border-radius:8px; background:var(--texte); color:#fff; font-size:.95rem; cursor:pointer; }
-  button:disabled { opacity:.4; cursor:default; }
-  .info { font-size:.85rem; color:var(--doux); margin-top:8px; min-height:1.2em; }
-  .erreur { color:var(--erreur); }
-  .exemples { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
-  .exemples span { font-size:.8rem; padding:4px 10px; border:1px solid var(--ligne); border-radius:99px; cursor:pointer; }
-  #resultat { display:none; }
-  .verdict { font-size:1.5rem; font-weight:650; margin:0 0 4px; }
-  .barre { height:14px; border-radius:7px; background:var(--urbain); overflow:hidden; margin:12px 0 4px; }
-  .barre div { height:100%; background:var(--rural); transition:width .5s; }
-  .legende { display:flex; justify-content:space-between; font-size:.8rem; color:var(--doux); }
-  table { width:100%; border-collapse:collapse; margin-top:14px; font-size:.9rem; }
-  td { padding:7px 4px; border-top:1px solid var(--ligne); }
-  td:last-child { text-align:right; font-variant-numeric:tabular-nums; }
-  .pied { font-size:.8rem; color:var(--doux); margin-top:12px; }
-  .onglets { display:flex; gap:4px; border-bottom:1px solid var(--ligne); margin:0 0 18px; }
-  .onglets button { background:none; color:var(--doux); border-radius:8px 8px 0 0; padding:10px 16px; }
-  .onglets button.actif { color:var(--texte); font-weight:600; box-shadow:inset 0 -2px 0 var(--texte); }
-  .page { display:none; } .page.active { display:block; }
-  main { max-width:960px; }
-  .tuiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin-bottom:16px; }
-  .tuile { background:var(--carte); border:1px solid var(--ligne); border-radius:12px; padding:14px; }
-  .tuile b { display:block; font-size:1.5rem; font-variant-numeric:tabular-nums; }
-  .tuile span { font-size:.8rem; color:var(--doux); }
-  table.metriques th { text-align:right; font-size:.8rem; color:var(--doux); font-weight:500; padding:6px 4px; }
-  table.metriques th:first-child, table.metriques td:first-child { text-align:left; }
-  table.metriques td { text-align:right; font-variant-numeric:tabular-nums; }
-  tr.prod td { font-weight:650; background:#f3f7fd; }
-  figure { margin:0; } figure img { width:100%; height:auto; border-radius:8px; }
-  figcaption { font-size:.85rem; color:var(--doux); margin-top:8px; line-height:1.5; }
-  .texte { line-height:1.6; font-size:.95rem; } .texte p { margin:0 0 8px; }
-</style>
+<title>Accueil | Atlas des écoles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700;800&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
+<body data-page="accueil">
+<header class="entete">
+  <div class="entete-int">
+    <a class="marque" href="/">Atlas des écoles<small>Maroc, recensement 2024</small></a>
+    <nav aria-label="Pages">
+      <a href="/" aria-current="page">Accueil</a>
+      <a href="/predire">Tester une école</a>
+      <a href="/modeles">Modèles</a>
+      <a href="/explicabilite">Explications</a>
+      <a href="/methode">Données et méthode</a>
+    </nav>
+  </div>
+</header>
 <main>
-  <h1>École rurale ou urbaine ?</h1>
-  <p class="sous">Application de test du modèle en production : choisissez une commune et tapez
-    l'adresse d'une école ; le modèle prédit si elle est en milieu rural à partir des indicateurs
-    du recensement HCP 2024 de la commune et des mots de l'adresse.</p>
-
-  <p class="info" id="info-modele">Chargement du modèle…</p>
-
-  <nav class="onglets">
-    <button class="actif" data-page="page-predire">Prédire</button>
-    <button data-page="page-modeles">Modèles et métriques</button>
-    <button data-page="page-shap">Explicabilité (SHAP)</button>
-  </nav>
-
-  <div class="page active" id="page-predire">
-
-  <section class="carte">
-    <h2><span class="num">1</span> Décrire l'école</h2>
-    <label for="commune">Commune</label>
-    <input id="commune" list="liste-communes" placeholder="Tapez le nom d'une commune…" disabled>
-    <datalist id="liste-communes"></datalist>
-    <label for="adresse">Adresse de l'école</label>
-    <input id="adresse" placeholder="ex. Douar Ait Ali ou 12 rue Ibn Sina" disabled>
-    <div class="exemples">
-      <span data-a="Douar Ouled Ahmed">Douar Ouled Ahmed</span>
-      <span data-a="Hay Al Massira, rue 5">Hay Al Massira, rue 5</span>
-      <span data-a="Avenue Mohammed V">Avenue Mohammed V</span>
-      <span data-a="Centre de la commune">Centre de la commune</span>
+  <section class="accueil">
+    <div>
+      <h1>Cette école est-elle en milieu rural ou urbain ?</h1>
+      <p class="chapeau">Choisissez la commune d'une école primaire publique et saisissez son adresse.
+        Le modèle répond à partir du profil de la commune au recensement de 2024 et des mots de l'adresse.</p>
+      <div class="actions">
+        <a class="bouton" href="/predire">Tester une école</a>
+        <a class="bouton secondaire" href="/modeles">Voir les résultats des modèles</a>
+      </div>
     </div>
-    <p style="margin-top:14px"><button id="predire" disabled>Prédire</button></p>
-    <p class="info" id="info-pred"></p>
+    <dl class="chiffres">
+      <div><dt>Écoles primaires publiques dans les données</dt><dd id="c-ecoles">7 963</dd></div>
+      <div><dt>Communes décrites par le HCP</dt><dd id="c-communes">…</dd></div>
+      <div><dt>Écoles de test bien classées</dt><dd id="c-justes">…</dd></div>
+    </dl>
   </section>
 
-  <section class="carte" id="resultat">
-    <p class="verdict" id="verdict"></p>
-    <div class="barre"><div id="jauge" style="width:0%"></div></div>
-    <div class="legende"><span>Rural</span><span id="pourcent"></span><span>Urbain</span></div>
-    <table id="indicateurs"></table>
-    <p class="pied" id="pied"></p>
-  </section>
-  </div>
-
-  <div class="page" id="page-modeles">
-    <div class="tuiles" id="tuiles"></div>
-    <section class="carte texte" id="choix"></section>
-    <section class="carte">
-      <h2>Métriques de chaque modèle sur le jeu de test (données v2)</h2>
-      <table class="metriques" id="table-metriques"></table>
-      <p class="pied">Test = 25 % des communes, jamais vues à l'entraînement (découpage par commune).
-        La ligne en gras est le modèle en production.</p>
-    </section>
-    <div id="figures-modeles"></div>
-  </div>
-
-  <div class="page" id="page-shap">
-    <section class="carte texte">
-      <h2>Pourquoi le modèle décide-t-il « rural » ?</h2>
-      <p>SHAP mesure, pour chaque école, combien chaque variable pousse la prédiction vers « rural »
-        (valeur positive) ou vers « urbain » (valeur négative). L'histogramme fait la moyenne de ces
-        effets en valeur absolue sur tout le jeu de test.</p>
-    </section>
-    <div id="figures-shap"></div>
+  <div class="pages">
+    <div>
+      <h3><a href="/predire">Tester une école</a></h3>
+      <p>Une commune, une adresse, et la réponse du modèle avec les indicateurs de la commune qui l'expliquent.</p>
+    </div>
+    <div>
+      <h3><a href="/modeles">Modèles</a></h3>
+      <p>Les modèles entraînés, leurs scores sur des communes jamais vues, et la raison du choix du modèle en service.</p>
+    </div>
+    <div>
+      <h3><a href="/explicabilite">Explications</a></h3>
+      <p>Ce qui fait pencher le modèle vers « rural » : assainissement, gestion des ordures, logement.</p>
+    </div>
   </div>
 </main>
-
-<script>
-const $ = (id) => document.getElementById(id);
-let communes = [];
-const NOMS = { population: "Population (RGPH 2024)", eau_courante: "Ménages avec eau courante (%)",
-  assainissement: "Raccordés à l'assainissement (%)", analphabetisme_10p: "Analphabétisme des 10 ans et plus (%)",
-  ordures_nature: "Ordures jetées dans la nature (%)", bois_energie: "Cuisine au bois (%)" };
-
-const MESSAGES_APP = { 404: "Commune inconnue (404).",
-  422: "Données invalides (422) : vérifiez la commune et l'adresse.", 429: "Trop d'appels (429) : attendez une minute." };
-
-async function appeler(chemin, options = {}) {
-  // Routes internes /app/... : la clé d'API reste côté serveur, jamais dans le navigateur
-  const r = await fetch(chemin, { ...options, headers: { "Content-Type": "application/json" } });
-  const corps = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error((r.status === 404 && typeof corps.detail === "string" && chemin !== "/app/predict-ecole" ? corps.detail : MESSAGES_APP[r.status]) || `Erreur ${r.status}`);
-  return corps;
-}
-
-async function demarrer() {
-  try {
-    const info = await appeler("/app/model-info");
-    communes = await appeler("/app/communes");
-    $("liste-communes").innerHTML = communes
-      .map(c => `<option value="${c.commune} — ${c.province.replace(/^.*?:\s*/, "")}">`).join("");
-    $("info-modele").textContent = `Modèle en production : ${info.nom} v${info.version} (${info.run_name}), `
-      + `F1 = ${Number(info.f1).toFixed(3)}, ${communes.length} communes.`;
-    ["commune", "adresse", "predire"].forEach(id => $(id).disabled = false);
-  } catch (e) { $("info-modele").className = "info erreur"; $("info-modele").textContent = e.message; }
-}
-demarrer();
-
-document.querySelectorAll(".exemples span").forEach(s => s.onclick = () => $("adresse").value = s.dataset.a);
-
-$("predire").onclick = async () => {
-  const choisie = communes.find(c => `${c.commune} — ${c.province.replace(/^.*?:\s*/, "")}` === $("commune").value);
-  $("info-pred").className = "info";
-  if (!choisie) { $("info-pred").className = "info erreur"; $("info-pred").textContent = "Choisissez une commune dans la liste."; return; }
-  $("info-pred").textContent = "Prédiction…";
-  try {
-    const r = await appeler("/app/predict-ecole", { method: "POST",
-      body: JSON.stringify({ code_commune: String(choisie.code), adresse: $("adresse").value }) });
-    const p = r.probabilite_rural;
-    $("verdict").textContent = r.rural ? "École en milieu RURAL" : "École en milieu URBAIN";
-    $("verdict").style.color = r.rural ? "var(--rural)" : "var(--urbain)";
-    $("jauge").style.width = `${(p * 100).toFixed(1)}%`;
-    $("pourcent").textContent = `probabilité rural : ${(p * 100).toFixed(1)} %`;
-    $("indicateurs").innerHTML = Object.entries(r.indicateurs)
-      .map(([k, v]) => `<tr><td>${NOMS[k] || k}</td><td>${k === "population" ? v.toLocaleString("fr-FR") : v.toFixed(1)}</td></tr>`).join("");
-    $("pied").textContent = `Commune : ${r.commune} · modèle v${r.version_modele} · `
-      + `le vrai milieu de cette commune n'est pas envoyé au modèle.`;
-    $("resultat").style.display = "block"; $("info-pred").textContent = "";
-  } catch (e) { $("info-pred").className = "info erreur"; $("info-pred").textContent = e.message; }
-};
-
-// ---------- Onglets ----------
-document.querySelectorAll(".onglets button").forEach(b => b.onclick = () => {
-  document.querySelectorAll(".onglets button").forEach(x => x.classList.toggle("actif", x === b));
-  document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === b.dataset.page));
-});
-
-const LEGENDES = {
-  comparaison_modeles: ["Comparaison des modèles", "Chaque ligne est un modèle, chaque point une métrique. Le F1 (bleu) sert à choisir."],
-  v1_v2: ["Apport des données HCP (DVC v1 → v2)", "Même modèle, mêmes réglages : seules les données changent."],
-  matrice_confusion: ["Erreurs du modèle en production", "En haut à droite : écoles urbaines prédites rurales ; en bas à gauche : l'inverse."],
-  flaml_recherche: ["Recherche automatique FLAML", "Chaque point gris est une configuration essayée ; la ligne bleue garde la meilleure."],
-  shap_importance: ["Histogramme d'importance SHAP", "Les variables du recensement HCP dominent : assainissement, gestion des ordures, statut d'occupation."],
-  shap_global: ["SHAP global (beeswarm)", "Un point par école. Rouge = valeur élevée de la variable. À droite = pousse vers « rural »."],
-  shap_local: ["SHAP local (une école)", "Comment chaque variable a fait monter ou descendre la probabilité pour une seule école."],
-};
-const fmt = (v) => v == null ? "—" : Number(v).toFixed(3);
-const echapper = (t) => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-
-function carteFigure(nom) {
-  const [titre, texte] = LEGENDES[nom] || [nom, ""];
-  return `<section class="carte"><h2>${titre}</h2><figure><img src="/app/figures/${nom}" alt="${titre}" loading="lazy">
-    <figcaption>${texte}</figcaption></figure></section>`;
-}
-
-async function chargerResume() {
-  try {
-    const r = await appeler("/app/resume");
-    const prod = r.production, cm = r.matrice_confusion || {};
-    const total = Object.values(cm).reduce((a, b) => a + b, 0);
-    $("tuiles").innerHTML = [
-      [prod.modele, "modèle en production (registre v" + prod.version_registre + ")"],
-      [fmt(prod.f1), "F1 du modèle en production"],
-      [r.modeles.length, "modèles comparés dans MLflow"],
-      [total ? ((cm.vrais_ruraux + cm.vrais_urbains) / total * 100).toFixed(1) + " %" : "—", "écoles de test bien classées"],
-    ].map(([v, l]) => `<div class="tuile"><b style="font-size:${String(v).length > 12 ? "1rem" : "1.5rem"}">${echapper(v)}</b><span>${l}</span></div>`).join("");
-    $("choix").innerHTML = `<h2>Comment le modèle a été choisi</h2>
-      <p><b>Métrique de choix :</b> ${echapper(r.metrique_de_choix)}.</p>
-      <p><b>Règle :</b> ${echapper(r.regle_de_choix)}</p>
-      <p><b>Meilleur F1 tous modèles confondus :</b> ${echapper(r.meilleur_f1_tous_modeles.modele)} (${fmt(r.meilleur_f1_tous_modeles.f1)}).</p>`;
-    $("table-metriques").innerHTML = "<tr><th>Modèle</th><th>F1</th><th>Précision</th><th>Rappel</th><th>AUC</th><th>Durée (s)</th></tr>"
-      + r.modeles.map(m => `<tr class="${m.run === prod.run ? "prod" : ""}"><td>${echapper(m.modele)}</td><td>${fmt(m.f1)}</td>
-        <td>${fmt(m.precision)}</td><td>${fmt(m.rappel)}</td><td>${fmt(m.auc)}</td>
-        <td>${m.duree_s == null ? "—" : Number(m.duree_s).toFixed(1)}</td></tr>`).join("");
-    const dispo = new Set(r.figures);
-    $("figures-modeles").innerHTML = ["comparaison_modeles", "v1_v2", "matrice_confusion", "flaml_recherche"].filter(n => dispo.has(n)).map(carteFigure).join("");
-    $("figures-shap").innerHTML = ["shap_importance", "shap_global", "shap_local"].filter(n => dispo.has(n)).map(carteFigure).join("");
-  } catch (e) {
-    $("tuiles").innerHTML = `<p class="info erreur">${echapper(e.message)} — lancez 7-graphiques-et-interfaces.bat</p>`;
-  }
-}
-chargerResume();
-</script>
+<footer class="pied">
+  <div class="pied-int">
+    <span>Projet MLOps, filière 5IASD. Données : data.gov.ma et HCP (RGPH 2024).</span>
+    <span id="version-modele"></span>
+  </div>
+</footer>
+<script src="/static/app.js"></script>
 </body>
 </html>

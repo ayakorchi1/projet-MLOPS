@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explications | Atlas des écoles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700;800&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="explicabilite">
+<header class="entete">
+  <div class="entete-int">
+    <a class="marque" href="/">Atlas des écoles<small>Maroc, recensement 2024</small></a>
+    <nav aria-label="Pages">
+      <a href="/">Accueil</a>
+      <a href="/predire">Tester une école</a>
+      <a href="/modeles">Modèles</a>
+      <a href="/explicabilite" aria-current="page">Explications</a>
+      <a href="/methode">Données et méthode</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="colonne">
+    <h1>Pourquoi le modèle répond « rural »</h1>
+    <p class="chapeau">Les valeurs SHAP mesurent, pour chaque école, de combien chaque variable déplace la probabilité
+      d'être rurale. Positif : vers rural. Négatif : vers urbain.</p>
+  </div>
+
+  <h2>Variables les plus influentes</h2>
+  <figure class="figure"><img src="/app/figures/shap_importance" alt="Importance moyenne des variables selon SHAP">
+    <figcaption>Moyenne de l'effet absolu de chaque variable sur tout le jeu de test. Les six premières viennent
+      du recensement : l'adresse seule pèse peu une fois le profil de la commune connu.</figcaption></figure>
+
+  <div class="deux">
+    <figure class="figure"><img src="/app/figures/shap_global" alt="Valeurs SHAP de chaque école pour chaque variable">
+      <figcaption>Un point par école. Rouge : valeur élevée de la variable. À droite du zéro, la variable pousse
+        vers « rural ». Un faible taux d'assainissement pousse nettement vers rural.</figcaption></figure>
+    <figure class="figure"><img src="/app/figures/shap_local" alt="Décomposition de la prédiction pour une école">
+      <figcaption>Une seule école : on part de la moyenne du modèle, puis chaque variable ajoute ou retire
+        un peu de probabilité jusqu'à la réponse finale.</figcaption></figure>
+  </div>
+</main>
+<footer class="pied">
+  <div class="pied-int">
+    <span>Projet MLOps, filière 5IASD. Données : data.gov.ma et HCP (RGPH 2024).</span>
+    <span id="version-modele"></span>
+  </div>
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

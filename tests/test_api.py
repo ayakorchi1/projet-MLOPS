@@ -117,3 +117,9 @@ def remettre_compteur():
 def test_app_figure_hors_liste_404():
     r = client.get("/app/figures/..%2F.env")
     assert r.status_code == 404
+
+
+def test_pages_de_l_application():
+    for chemin in ["/", "/predire", "/modeles", "/explicabilite", "/methode", "/static/style.css", "/static/app.js"]:
+        assert client.get(chemin).status_code == 200, chemin
+    assert client.get("/inconnue").status_code == 404

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Données et méthode | Atlas des écoles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700;800&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="methode">
+<header class="entete">
+  <div class="entete-int">
+    <a class="marque" href="/">Atlas des écoles<small>Maroc, recensement 2024</small></a>
+    <nav aria-label="Pages">
+      <a href="/">Accueil</a>
+      <a href="/predire">Tester une école</a>
+      <a href="/modeles">Modèles</a>
+      <a href="/explicabilite">Explications</a>
+      <a href="/methode" aria-current="page">Données et méthode</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="colonne">
+    <h1>Données et méthode</h1>
+    <p class="chapeau">Deux sources publiques, réunies commune par commune, puis un modèle entraîné, suivi et déployé
+      avec les outils du cours.</p>
+
+    <h2>Les données</h2>
+    <p><a href="https://data.gov.ma">data.gov.ma</a> fournit la liste des écoles primaires publiques : nom, adresse,
+      commune, province et milieu (rural ou urbain). Le HCP fournit, pour chaque commune, une quarantaine
+      d'indicateurs du recensement de 2024 : population, scolarisation, emploi, logement, eau, assainissement, énergie.</p>
+    <p id="fusion">Rapprochement des deux sources en cours de chargement</p>
+    <p>Le nom de la commune, la province et l'indicateur « logement rural » du HCP ont été retirés des variables :
+      ils donnaient la réponse au modèle sans rien lui apprendre.</p>
+
+    <h2>Du fichier brut au service en ligne</h2>
+  </div>
+  <ol class="etapes">
+    <li><strong>Versionner le code et les données</strong>Git pour le code, DVC pour les fichiers Excel et les jeux préparés, avec deux versions des données (v1 et v2) que l'on peut comparer.</li>
+    <li><strong>Préparer</strong>Fusion des écoles et du recensement, nettoyage, puis découpage entraînement / test par commune pour éviter qu'une commune soit vue des deux côtés.</li>
+    <li><strong>Entraîner et suivre</strong>Régression logistique et forêts aléatoires, chaque essai enregistré dans MLflow avec ses paramètres, ses scores et le hash DVC des données.</li>
+    <li><strong>Chercher automatiquement</strong>FLAML explore d'autres familles de modèles avec un budget de 30 puis 90 secondes.</li>
+    <li><strong>Choisir et enregistrer</strong>Le meilleur candidat reçoit l'alias « production » dans le registre MLflow ; on peut revenir à une version précédente.</li>
+    <li><strong>Expliquer</strong>SHAP sur le modèle en service, et une fiche modèle (Model Card) qui décrit ses usages et ses limites.</li>
+    <li><strong>Automatiser</strong>Un flux Prefect rejoue la chaîne chaque lundi et bloque un modèle trop faible ; GitHub Actions lance les tests à chaque envoi de code.</li>
+    <li><strong>Servir</strong>Une API FastAPI protégée par clé, empaquetée avec Docker et déployée sur Kubernetes.</li>
+  </ol>
+
+  <div class="colonne">
+    <h2>Les outils et leur rôle</h2>
+  </div>
+  <dl class="outils">
+    <dt>Git et GitHub</dt><dd>Historique du code, dépôt partagé</dd>
+    <dt>DVC</dt><dd>Versions des données et chaîne fusionner, préparer, entraîner</dd>
+    <dt>MLflow</dt><dd>Suivi des essais, registre des modèles</dd>
+    <dt>FLAML</dt><dd>Recherche automatique de modèle</dd>
+    <dt>Prefect</dt><dd>Orchestration planifiée avec contrôle qualité</dd>
+    <dt>SHAP</dt><dd>Explication des prédictions</dd>
+    <dt>FastAPI et Pydantic</dt><dd>API, validation des entrées, limite d'appels</dd>
+    <dt>Docker et Kubernetes</dt><dd>Image de l'API, déploiement sur un cluster local</dd>
+    <dt>GitHub Actions</dt><dd>Tests automatiques à chaque envoi</dd>
+  </dl>
+</main>
+<footer class="pied">
+  <div class="pied-int">
+    <span>Projet MLOps, filière 5IASD. Données : data.gov.ma et HCP (RGPH 2024).</span>
+    <span id="version-modele"></span>
+  </div>
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
