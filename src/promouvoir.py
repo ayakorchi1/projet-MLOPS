@@ -14,6 +14,7 @@ import mlflow
 from mlflow import MlflowClient
 
 from commun import P, demarrer_mlflow
+from exporter_ecoles import exporter as exporter_ecoles
 
 
 def exporter(nom_modele: str, client: MlflowClient):
@@ -30,6 +31,7 @@ def exporter(nom_modele: str, client: MlflowClient):
               open("models/meta.json", "w"), indent=2)
     # Table des communes : l'application de test retrouve les indicateurs d'une commune
     Path("models/communes.csv").write_bytes(Path("data/processed/communes.csv").read_bytes())
+    exporter_ecoles()  # adresses des écoles connues, pour les suggestions de l'application
     print(f"@production = {nom_modele} v{v.version} ({run.info.run_name}), exporté dans models/")
 
 

@@ -37,8 +37,10 @@
     </div>
     <div>
       <label for="adresse">Adresse de l'école</label>
-      <input id="adresse" autocomplete="off" placeholder="Par exemple : Douar Ait Ali" disabled>
-      <div class="exemples" aria-label="Adresses d'exemple">
+      <input id="adresse" list="liste-adresses" autocomplete="off" placeholder="Choisissez d'abord la commune" disabled>
+      <datalist id="liste-adresses"></datalist>
+      <p class="aide" id="aide-adresse">Les adresses des écoles de la commune vous seront proposées.</p>
+      <div class="exemples" aria-label="Autres adresses à essayer">
         <button type="button">Douar Ouled Ahmed</button>
         <button type="button">Hay Al Massira, rue 5</button>
         <button type="button">Avenue Mohammed V</button>

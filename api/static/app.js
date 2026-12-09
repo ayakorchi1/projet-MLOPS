@@ -59,6 +59,22 @@ async function predire() {
     ["commune", "adresse", "predire"].forEach((id) => ($(id).disabled = false));
   } catch (e) { $("aide-commune").textContent = e.message; $("aide-commune").classList.add("erreur"); }
 
+  // Suggestions d'adresse : les écoles connues de la commune choisie
+  let ecoles = [], communeChargee = null;
+  const chargerEcoles = async () => {
+    const choisie = communes.find((c) => nomCommune(c) === $("commune").value);
+    if (!choisie || choisie.code === communeChargee) return;
+    communeChargee = choisie.code;
+    try { ecoles = await appeler(`/app/ecoles/${encodeURIComponent(choisie.code)}`); } catch { ecoles = []; }
+    $("liste-adresses").innerHTML = ecoles.map((e) => `<option value="${echapper(e.adresse)}" label="${echapper(e.nom)}">`).join("");
+    $("aide-adresse").textContent = ecoles.length
+      ? `${ecoles.length} école${ecoles.length > 1 ? "s" : ""} connue${ecoles.length > 1 ? "s" : ""} dans cette commune : choisissez une adresse ou tapez-en une autre.`
+      : "Aucune école connue dans cette commune : tapez une adresse.";
+    $("adresse").placeholder = ecoles.length ? "Commencez à taper ou choisissez dans la liste" : "Par exemple : Douar Ait Ali";
+  };
+  $("commune").addEventListener("input", chargerEcoles);
+  $("commune").addEventListener("change", chargerEcoles);
+
   document.querySelectorAll(".exemples button").forEach((b) => (b.onclick = () => { $("adresse").value = b.textContent; $("adresse").focus(); }));
 
   $("formulaire").onsubmit = async (ev) => {
@@ -76,8 +92,10 @@ async function predire() {
       const tampon = $("tampon");
       tampon.className = `tampon ${rural ? "rural" : "urbain"}`;
       tampon.innerHTML = `${rural ? "RURAL" : "URBAIN"}<small>probabilité ${nombre(rural ? r.probabilite_rural * 100 : (1 - r.probabilite_rural) * 100, 0)} %</small>`;
-      $("fiche-titre").textContent = $("adresse").value.trim() || "École sans adresse saisie";
-      $("fiche-lieu").textContent = nomCommune(choisie);
+      const adresse = $("adresse").value.trim();
+      const connue = ecoles.find((e) => e.adresse === adresse);
+      $("fiche-titre").textContent = connue && connue.nom ? connue.nom : (adresse || "École sans adresse saisie");
+      $("fiche-lieu").textContent = connue && connue.nom ? `${adresse}, ${nomCommune(choisie)}` : nomCommune(choisie);
       $("curseur").style.left = `${r.probabilite_rural * 100}%`;
       $("proba").textContent = `probabilité d'être rurale : ${nombre(r.probabilite_rural * 100, 1)} %`;
       $("indicateurs").innerHTML = Object.entries(r.indicateurs)

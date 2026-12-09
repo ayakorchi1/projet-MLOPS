@@ -123,3 +123,10 @@ def test_pages_de_l_application():
     for chemin in ["/", "/predire", "/modeles", "/explicabilite", "/methode", "/static/style.css", "/static/app.js"]:
         assert client.get(chemin).status_code == 200, chemin
     assert client.get("/inconnue").status_code == 404
+
+
+def test_app_ecoles_suggestions():
+    code = client.get("/app/communes").json()[0]["code"]
+    r = client.get(f"/app/ecoles/{code}")
+    assert r.status_code == 200 and isinstance(r.json(), list)
+    assert client.get("/app/ecoles/inconnue").json() == []

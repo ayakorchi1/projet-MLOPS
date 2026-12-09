@@ -48,6 +48,11 @@ modele = joblib.load(DOSSIER / "model.pkl")               # chargé une seule fo
 META = json.load(open(DOSSIER / "meta.json"))
 FEATURES = META["features"]
 COMMUNES = pd.read_csv(DOSSIER / "communes.csv", dtype={"code": str}).set_index("code")
+# Écoles connues par commune (suggestions d'adresse) ; facultatif
+ECOLES = {}
+if (DOSSIER / "ecoles.csv").exists():
+    for _code, _groupe in pd.read_csv(DOSSIER / "ecoles.csv", dtype=str).fillna("").groupby("code"):
+        ECOLES[_code] = _groupe[["nom", "adresse"]].to_dict("records")
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 journal = logging.getLogger("api")
@@ -205,6 +210,12 @@ def app_model_info():
 @app.get("/app/communes", include_in_schema=False)
 def app_communes():
     return _liste_communes()
+
+
+@app.get("/app/ecoles/{code_commune}", include_in_schema=False)
+def app_ecoles(code_commune: str):
+    """Écoles connues de la commune (nom et adresse), pour suggérer l'adresse."""
+    return ECOLES.get(code_commune, [])
 
 
 @app.post("/app/predict-ecole", include_in_schema=False, dependencies=[Depends(limiter_debit_app)])
